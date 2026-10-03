@@ -1,9 +1,9 @@
 // GUARD-OS solana
 // GUARD-CHECK-FAIL solanaCpiAccountLimit.ms:14:
-// GUARD-CHECK-FAIL a CPI lists at most 16 accounts here, and the list has 17
-// A CPI written at the call lists at most sixteen accounts, the local maximum of the
-// ephemeral-rollups SDK's commit; a longer list is invokeList over a run-time list.
-// RED MEANS: invoke accepted a list the frame cannot hold, or lost the error that names the limit.
+// GUARD-CHECK-FAIL a CPI lists at most 64 accounts, the runtime's limit on the account infos it takes, and the list has 65
+// A CPI written at the call lists at most sixty-four accounts, the runtime's limit on the account infos
+// a CPI takes; a longer run-time list is invokeList, which answers InvalidArgument.
+// RED MEANS: invoke accepted a list the runtime refuses, or lost the error that names the limit.
 import { InstructionAccount, ProgramError, account, failWith, invoke, programId, putU8 } from "std/solana";
 
 function main(): void {
@@ -12,6 +12,22 @@ function main(): void {
 	const a = first.value;
 	let storage: uint8[1] = [];
 	const sent = invoke(programId(), [
+		InstructionAccount.writable(a), InstructionAccount.writable(a), InstructionAccount.writable(a),
+		InstructionAccount.writable(a), InstructionAccount.writable(a), InstructionAccount.writable(a),
+		InstructionAccount.writable(a), InstructionAccount.writable(a), InstructionAccount.writable(a),
+		InstructionAccount.writable(a), InstructionAccount.writable(a), InstructionAccount.writable(a),
+		InstructionAccount.writable(a), InstructionAccount.writable(a), InstructionAccount.writable(a),
+		InstructionAccount.writable(a), InstructionAccount.writable(a), InstructionAccount.writable(a),
+		InstructionAccount.writable(a), InstructionAccount.writable(a), InstructionAccount.writable(a),
+		InstructionAccount.writable(a), InstructionAccount.writable(a), InstructionAccount.writable(a),
+		InstructionAccount.writable(a), InstructionAccount.writable(a), InstructionAccount.writable(a),
+		InstructionAccount.writable(a), InstructionAccount.writable(a), InstructionAccount.writable(a),
+		InstructionAccount.writable(a), InstructionAccount.writable(a), InstructionAccount.writable(a),
+		InstructionAccount.writable(a), InstructionAccount.writable(a), InstructionAccount.writable(a),
+		InstructionAccount.writable(a), InstructionAccount.writable(a), InstructionAccount.writable(a),
+		InstructionAccount.writable(a), InstructionAccount.writable(a), InstructionAccount.writable(a),
+		InstructionAccount.writable(a), InstructionAccount.writable(a), InstructionAccount.writable(a),
+		InstructionAccount.writable(a), InstructionAccount.writable(a), InstructionAccount.writable(a),
 		InstructionAccount.writable(a), InstructionAccount.writable(a), InstructionAccount.writable(a),
 		InstructionAccount.writable(a), InstructionAccount.writable(a), InstructionAccount.writable(a),
 		InstructionAccount.writable(a), InstructionAccount.writable(a), InstructionAccount.writable(a),
