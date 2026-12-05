@@ -1,0 +1,169 @@
+# Geass: Solana reference for coding agents
+
+> Geass is `std/solana`, the Solana toolkit shipped with the open-source MetaScript compiler (`msc`). Write `.ms` files in TypeScript syntax; `msc` emits C and builds an sBPF program with Anza's tools. Neither Rust nor Anchor is required to build the program. Anchor-compatible instruction tags and IDL do not imply full Anchor API or feature parity.
+
+- Site: https://geass.metascriptlang.org
+- Docs: https://geass.metascriptlang.org/docs
+- Playground: https://geass.metascriptlang.org/playground
+- Toolkit source: https://github.com/metascriptlang/compiler/tree/main/std/solana
+- MetaScript language reference: https://metascriptlang.org/llms-full.txt
+
+This is the reference for writing Geass programs, tests and clients. Use the MetaScript reference for language questions. Check `msc --version` and the `std/solana` shipped beside that compiler before assuming a signature from `main` applies to a release. A fence marked `fragment` belongs inside a program. The complete counter below is the program from the first-program guide; its companion test and client are linked rather than duplicated.
+
+## Start here
+
+| Task | Command or reference |
+|---|---|
+| Install MetaScript and Anza's SBF tools | https://geass.metascriptlang.org/docs#installation |
+| Type-check a program | `msc check src/index.ms` |
+| Run the project's host tests | `msc test src/index.test.ms --tests-in-dir` |
+| Build a deployable ELF | `msc build src/index.ms --os=solana --release --output=out/counter.so` |
+| Export an Anchor-format IDL | `msc run idl.ms > counter.json` with an IDL entry module |
+| Try without a wallet or deploying | https://geass.metascriptlang.org/playground#counter |
+| Translate an Anchor project | https://geass.metascriptlang.org/docs/from-anchor |
+
+The on-chain build needs Anza's SBF toolchain, not the native C toolchain used by host tests. Keep the program id in `build.ms` under `defines.programId`; `-d:programId=<base58>` can override it. Set `defines.programKeypair` to a local keypair path to make a mismatch fail the build. Never include a private key in source, logs or an agent prompt. Literal-seed PDAs can be folded into the binary using the build id; rebuild when that id changes. Confirm the target cluster, program id and authority before any deployment.
+
+## TypeScript habits that change
+
+- The source is MetaScript, not arbitrary `.ts` or npm code. TypeScript clients run off-chain and can use npm independently of the program.
+- Use explicit integer widths for on-chain data: `uint64` for lamports and token amounts, `uint8` for a bump, `Pubkey` for a 32-byte address. A `struct` has fixed layout; `uint8[7]` is a fixed-size array. Do not use JS `number` to carry arbitrary `uint64` values in a client.
+- `try expr` unwraps a `Result` or returns its error from the enclosing function. A handler normally returns `Result<uint64, ProgramError>`; it does not throw. `match` must cover the instruction enum. `when` chooses a branch at compile time; `@comptime` evaluates code in the compiler.
+- Module top-level statements run. Naming a function `entry` does not call it. Keep the top-level `when (!testBuild) { entry(); }` in the program; a test that calls `entry` itself does not prove the deployable program dispatches.
+- Import every decorator and macro by name. Read `args<T>()` into a local before `accounts<T>()` when an account constraint uses an argument. Register account layouts and instruction types explicitly in the IDL entry.
+
+## A complete program: authority-owned counter
+
+Save this as `src/index.ms` in the [first-program project](https://geass.metascriptlang.org/docs/first-program). Creating the account requires a signing payer, a writable counter address and the System program. Incrementing requires a signer who matches the authority recorded in the account. The single literal seed makes this one counter per program id, not one per wallet. The example is instructional; a long-lived counter should also handle arithmetic overflow explicitly.
+
+```metascript
+import {
+  Discriminator, Mutable, Program, ProgramError, Pubkey, Signer, System, Writable, WritableSigner,
+  accountDiscriminator, accounts, bump, createPda, failWith, instruction, seeds,
+} from "std/solana";
+
+export struct Counter {
+  authority: Pubkey;
+  count: uint64;
+  bump: uint8;
+  pad: uint8[7];
+}
+
+export function discriminator(this typeof Counter): Discriminator {
+  return @comptime { return accountDiscriminator("Counter"); };
+}
+
+export enum CounterError {
+  NotYourCounter,
+}
+
+export converter counterError(error: CounterError): ProgramError {
+  return ProgramError.userError(error as uint32);
+}
+
+export struct CreateAccounts {
+  payer: WritableSigner;
+  counter: Writable;
+  systemProgram: Program<System>;
+}
+
+export struct IncrementAccounts {
+  authority: Signer;
+  @seeds("counter") @bump(counter.bump) counter: Mutable<Counter>;
+}
+
+function create(): Result<uint64, ProgramError> {
+  const x = try accounts<CreateAccounts>();
+  const made = try createPda<Counter>(x.payer, x.counter, ["counter"]);
+  const counter = made.asMutable().data();
+  counter.authority = x.payer.key();
+  counter.count = 0;
+  counter.bump = made.foundBump();
+  return Result.ok(0);
+}
+
+function increment(): Result<uint64, ProgramError> {
+  const x = try accounts<IncrementAccounts>();
+  const counter = x.counter.data();
+  if (counter.authority != x.authority.key()) {
+    return Result.err(CounterError.NotYourCounter);
+  }
+  counter.count += 1;
+  return Result.ok(0);
+}
+
+export enum CounterOp {
+  Create,
+  Increment,
+}
+
+export function dispatch(): Result<uint64, ProgramError> {
+  return match (try instruction<CounterOp>()) {
+    CounterOp.Create => create(),
+    CounterOp.Increment => increment(),
+  };
+}
+
+export function entry(): void {
+  const result = dispatch();
+  if (!result.ok) { failWith(result.error); }
+}
+
+when (!testBuild) {
+  entry();
+}
+```
+
+After create and two authorized increments, the guide's host test expects `count == 2`. A signed call by a different wallet returns `6000` and does not increment. See https://geass.metascriptlang.org/docs/first-program#test for the full tests and https://geass.metascriptlang.org/docs/first-program#call for the client.
+
+## Account proofs and state
+
+`accounts<T>()` checks the incoming accounts against the fields of `T`. Match the declaration order in the client, including program accounts used by CPIs. Account proofs cannot be fabricated with a cast or a struct literal. A proof is not a business rule: checking a signer does not by itself check that the signer is the stored authority.
+
+| Field type | What to use it for |
+|---|---|
+| `Account` | An account is present; no signer, owner, writability or layout check. Use the narrowest proof that expresses what a handler needs. |
+| `Signer`, `WritableSigner` | The account signed; the second also requires writability. |
+| `Writable`, `WritablePda` | A writable account, not proof of its owner. `WritablePda` is the shape for a writable account checked against a canonical PDA with `@seeds` and bare `@bump`. |
+| `Program<P>` | The account is executable and its key is the expected program id. |
+| `Owned<T>`, `Mutable<T>` | Your program owns the account and the data fits `T`, including its discriminator. `Mutable<T>` also requires writable, exclusive access. |
+| `External<T>`, `ExternalMutable<T>` | Another program owns the account and `T` defines which owner and data layout are accepted. Use `.read()` for decoded values. |
+| `Delegated<T>` | Read-only state owned by MagicBlock's delegation program. Bind the address with seeds and a bump or `@address`; the delegation owner is shared by many programs. |
+
+`@seeds(...) @bump` checks the canonical PDA, and `@bump(field.bump)` uses a stored bump. Seeds may be strings, keys, byte arrays or integers explicitly encoded with `leBytes(...)`. `@hasOne(field)` compares a stored key to a sibling account's key; `@address(key)` checks a specific address; `@constraint(condition)` checks an additional predicate. Type checks run before decorators. Passing the same account in two positions is refused if either is checked as writable. Use `asAccount()` at the CPI boundary, not as a replacement for validation.
+
+Write state through `Mutable<T>.data()` and read your program's state through `Owned<T>.data()`. The eight-byte discriminator comes before the fixed layout. Use an exported `discriminator(this typeof T)` based on `accountDiscriminator("T")`. Account fields are fixed-width numbers, booleans, keys, fixed arrays, enums or suitable nested structs, not growable arrays or strings. Avoid implicit interior padding; generate the IDL before shipping. `create<T>` and `createPda<T>` initialize storage. For `realloc` and `close`, follow the account lifecycle docs; do not keep a data view across changes to the account's layout.
+
+References: [Accounts](https://geass.metascriptlang.org/docs/accounts), [validation](https://geass.metascriptlang.org/docs/validation), [data](https://geass.metascriptlang.org/docs/data), [PDAs](https://geass.metascriptlang.org/docs/pdas).
+
+## Cross-program calls, tokens and MagicBlock
+
+- Include the called program among the instruction's accounts. `transfer` uses the System program and can debit a system-owned, data-free signer. A program-owned data account is not a System transfer source. Use `signed(call, seeds)` with the bump included when signing a CPI for a PDA; a PDA has no private key.
+- Use `std/solana/token` for token and mint layouts and typed calls. Classic `Mint` / `TokenAccount` and interface `InterfaceMint` / `InterfaceTokenAccount` are not interchangeable. A token account's program owner is different from the authority in its decoded data. Check the mint, authority and associated address where the operation requires them. `transferTokens` sends `TransferChecked`; do not assume all Token-2022 extensions are accepted by interface proofs (error 4200).
+- `std/solana/magicblock`, `std/solana/vrf` and `std/solana/hydra` are bindings, not implementations of those services. Use the dedicated pages for delegation, VRF callback validation and crank freshness. A simulator that records a CPI has not verified the remote program or the rollup. Verify these paths in the relevant devnet before relying on them.
+
+References: [CPI](https://geass.metascriptlang.org/docs/cpi), [tokens](https://geass.metascriptlang.org/docs/tokens), [rollups](https://geass.metascriptlang.org/docs/rollups), [VRF](https://geass.metascriptlang.org/docs/randomness), [cranks](https://geass.metascriptlang.org/docs/cranks).
+
+## Tests, clients and deployment
+
+1. **Check the source.** Run `msc check`. Prove one accepted path and relevant refusals in `std/solana/host`: build `HostAccount` values in field order, call `run(programId, accounts, instructionBytes, entry)`, and assert both the result and account state. Derive PDAs outside of `run` with `findProgramAddressOf(programId, seeds)` rather than the current-program `findProgramAddress`.
+2. **Test the artifact.** Build the `.so` and run the actual instructions in LiteSVM. The host simulator does not meter compute; it models only some CPIs, records other programs' calls, and may allow a CPI without its program account. Playground success is host-simulator evidence, not a validator test. Measure compute against the actual artifact, and use devnet for validator and external program behavior.
+3. **Generate an IDL and test the real client.** `anchorIdl<Op>(spec)` from `std/solana/idl` emits JSON at compile time. The spec lists each instruction's accounts and optional argument struct, plus account layouts, events and errors. Anchor's TypeScript client can read the IDL; use Codama's Anchor adapter and JS renderer to generate a `@solana/kit` client. The compiler does not generate that client itself. A manual client encodes the first eight bytes of SHA-256 of `global:<snake_case_instruction_name>` followed by Borsh arguments and sends accounts in struct order. Keep lamport amounts and other wide quantities in a lossless representation.
+4. **Deploy only after testing.** The Solana CLI deploys the `.so`. Match the declared program id to the deployment keypair and verify the cluster supports the sBPF version of the artifact. Use a devnet deployment to exercise the installation and client before considering mainnet. Compilation, simulation or a benchmark is not a security review.
+
+References: [Testing](https://geass.metascriptlang.org/docs/testing), [clients and IDL](https://geass.metascriptlang.org/docs/clients), [deploying](https://geass.metascriptlang.org/docs/deploying), [security and known limits](https://geass.metascriptlang.org/docs/security#limitations).
+
+## Diagnose a failure before changing the program
+
+| Symptom | Check first |
+|---|---|
+| Every instruction succeeds but writes nothing | The top-level `entry()` call, the actual `.so` loaded, and the client program id. |
+| `100`, `101` or `102` | Missing or unknown instruction discriminator, or arguments that could not be decoded. Compare the instruction name and Borsh field order with the IDL. |
+| `2000`, `3010` or `3005` | A writable or signer flag is missing, or accounts are missing or in the wrong order. |
+| `2006` (`0x7d6`) | Re-derive the address with the same program id, seed bytes and bump; check for an artifact built under a different id. |
+| `2040` | A writable account appears more than once. Check that the caller supplied distinct accounts where required. |
+| `3002`, `3003` or `3007` | Account discriminator, data layout or owner does not match the proof. Don't weaken the proof to make the test pass. |
+| `6000` and up | Look up your program's enum or the IDL; `ProgramError.userError(n)` adds 6000. `ProgramError.custom(n)` does not. |
+| A wide value unexpectedly becomes small | Validate before casting and before arithmetic. Explicit unsigned narrowing can truncate, and ordinary integer operations can wrap. |
+
+See [error codes](https://geass.metascriptlang.org/docs/error-codes), [troubleshooting](https://geass.metascriptlang.org/docs/troubleshooting) and [performance and benchmark methodology](https://geass.metascriptlang.org/docs/performance).
