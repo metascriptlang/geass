@@ -1,9 +1,9 @@
 import { msSolHostFaultCodeOf, msSolHostRaise, msSolLoadU8, msSolProgramId, msSolStoreU8, msSolStoreU64 } from "./memory";
+import { encodeBase64 } from "std/core/encoding";
 import {
 	LogBook,
 	OPENING_LINE_BYTES,
 	base58,
-	base64,
 	isUtf8,
 	newLogBook,
 	recordLine,
@@ -97,7 +97,7 @@ export function logPubkey(address: uint64): void {
 
 @exportName("msSolHostLogData")
 export function logData(address: uint64, length: uint64): void {
-	recordText("Program data: " + base64(readBytes(address, length)));
+	recordText("Program data: " + readBytes(address, length).encodeBase64());
 }
 
 @exportName("msSolHostLogComputeUnits")

@@ -1,5 +1,4 @@
 const BASE58_ALPHABET: string = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
-const BASE64_ALPHABET: string = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 const HEX_DIGITS: string = "0123456789abcdef";
 const SMALLEST_BY_EXTRA: uint32[] = [0, 0x80, 0x800, 0x10000];
 
@@ -35,21 +34,6 @@ export function base58(key: Readonly<Span<uint8>>): string {
 	let text = "";
 	for (let index = 0; index < key.length && key[index] == 0; index++) { text += "1"; }
 	for (let digit = digits.length - 1; digit >= 0; digit--) { text += BASE58_ALPHABET[digits[digit]]; }
-	return text;
-}
-
-// host.c msSolHostLogData
-export function base64(bytes: Readonly<Span<uint8>>): string {
-	let text = "";
-	for (let index = 0; index < bytes.length; index += 3) {
-		let group: uint32 = (bytes[index] as uint32) << 16;
-		if (index + 1 < bytes.length) { group |= (bytes[index + 1] as uint32) << 8; }
-		if (index + 2 < bytes.length) { group |= bytes[index + 2] as uint32; }
-		text += BASE64_ALPHABET[(group >> 18) & 63];
-		text += BASE64_ALPHABET[(group >> 12) & 63];
-		text += index + 1 < bytes.length ? BASE64_ALPHABET[(group >> 6) & 63] : "=";
-		text += index + 2 < bytes.length ? BASE64_ALPHABET[group & 63] : "=";
-	}
 	return text;
 }
 

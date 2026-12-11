@@ -2,7 +2,6 @@ import {
 	LOG_BUDGET,
 	TRUNCATED_LINE,
 	base58,
-	base64,
 	hex,
 	isUtf8,
 	newLogBook,
@@ -63,14 +62,6 @@ test "base58 decodes back to the key for a low byte, a high byte, a run of zeros
 		assert decode58(base58(key)).length == 32;
 		for (let index = 0; index < 32; index++) { assert decode58(base58(key))[index] == key[index]; }
 	}
-}
-
-test "base64 pads to a multiple of four and matches known vectors" {
-	assert base64([]) == "";
-	assert base64([0x66]) == "Zg==";
-	assert base64([0x66, 0x6f]) == "Zm8=";
-	assert base64([0x66, 0x6f, 0x6f]) == "Zm9v";
-	assert base64([0xff, 0xff]) == "//8=";
 }
 
 test "the log64 line prints every word as unpadded lowercase hex" {
