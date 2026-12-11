@@ -1232,12 +1232,6 @@ export function expectHasOne(actual: Pubkey, expected: Pubkey): Result<void, Pro
 	return 0;
 }
 
-export function keysMatch(actual: uint64, expected: uint64, failure: uint64): Result<void, ProgramError> {
-	const code = keysFailure(actual, expected, failure);
-	if (code != 0 || (failure == 0 && !keysEqual(actual, expected))) { return Result.err({ code: code }); }
-	return Result.ok(null);
-}
-
 @inline export function errorCode(error: ProgramError): uint64 {
 	return error.code;
 }
@@ -1293,14 +1287,6 @@ export function seedsGivenFailure(key: uint64, seeds: SlottedSeeds, bump: uint8)
 ): uint64 {
 	if (bump != folded) { return ProgramError.constraintSeeds().code; }
 	return seedsFoldedFailure(key, word0, word1, word2, word3);
-}
-
-export function seedsFolded(
-	key: uint64, word0: uint64, word1: uint64, word2: uint64, word3: uint64,
-): Result<void, ProgramError> {
-	const code = seedsFoldedFailure(key, word0, word1, word2, word3);
-	if (code != 0) { return Result.err({ code: code }); }
-	return Result.ok(null);
 }
 
 const MAX_EVENT_BYTES: uint64 = 1024;

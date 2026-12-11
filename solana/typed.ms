@@ -716,20 +716,8 @@ export function realloc<T>(
 	return keysFailure(token + 80, expected, ProgramError.constraintTokenMint().code);
 }
 
-export function tokenMintMatches(token: uint64, expected: uint64): Result<void, ProgramError> {
-	const code = tokenMintFailure(token, expected);
-	if (code != 0) { return Result.err({ code: code }); }
-	return Result.ok(null);
-}
-
 @inline function tokenAuthorityFailure(token: uint64, expected: uint64): uint64 {
 	return keysFailure(token + 112, expected, ProgramError.constraintTokenOwner().code);
-}
-
-export function tokenAuthorityMatches(token: uint64, expected: uint64): Result<void, ProgramError> {
-	const code = tokenAuthorityFailure(token, expected);
-	if (code != 0) { return Result.err({ code: code }); }
-	return Result.ok(null);
 }
 
 function associatedFailure(token: uint64, wallet: uint64, mint: uint64): uint64 {
