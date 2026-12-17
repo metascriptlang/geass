@@ -5,9 +5,9 @@ import { SeedSlice, SignerSeeds } from "./addressTables";
 
 extern function trap(): void from "__builtin_trap";
 extern function copyBytes(to: Ptr<void>, from: Ptr<void>, size: uint64): Ptr<void> from "__builtin_memcpy";
-extern const MS_SOL_ACCOUNT_HEADER_SIZE: uint64;
-extern const MS_SOL_BORROW_OFFSET: uint64;
-extern const MS_SOL_CLAIMED_RECORD: uint8;
+const MS_SOL_ACCOUNT_HEADER_SIZE: uint64 = 88;
+const MS_SOL_BORROW_OFFSET: uint64 = 4;
+const MS_SOL_CLAIMED_RECORD: uint8 = 1;
 
 when (solana) {
 	export extern struct SolContext from "msSolanaContext" {
