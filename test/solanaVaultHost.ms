@@ -1,4 +1,4 @@
-import { entry } from "../../../examples/anchorBench/vault/program";
+import { entry } from "#/examples/anchorBench/vault/program";
 import { ProgramError, Pubkey, SYSTEM_PROGRAM_ID, findProgramAddressOf, instructionDiscriminator, leBytes } from "std/solana";
 import { HostAccount, invocations, run } from "std/solana/host";
 
