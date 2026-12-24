@@ -4,6 +4,8 @@
 // GUARD-CHECK-FAIL accounts<NoSeeds>(): @bump on field 'safe' needs @seeds before it
 // GUARD-CHECK-FAIL accounts<Ghost>(): @hasOne on field 'safe': 'ghost' is not a field of Ghost
 // GUARD-CHECK-FAIL accounts<Plain>(): @hasOne on field 'wallet': 'wallet' must be Owned<T>, Mutable<T> or Delegated<T> of a struct with a field 'wallet'
+// GUARD-CHECK-FAIL accounts<Missing>(): @hasOne on field 'safe': 'safe' must be Owned<T>, Mutable<T> or Delegated<T> of a struct with a field 'wallet'
+// GUARD-CHECK-FAIL accounts<MissingThroughAlias>(): @hasOne on field 'safe': 'safe' must be Owned<T>, Mutable<T> or Delegated<T> of a struct with a field 'wallet'
 // GUARD-CHECK-FAIL accounts<Unknown>(): @label on field 'safe': accounts<T>() reads @seeds, @bump, @hasOne, @address, @associated, @constraint, @tokenMint and @tokenAuthority
 // GUARD-CHECK-FAIL accounts<Third>(): @associated on field 'token': the token program is the mint's owner, so a third argument
 // GUARD-CHECK-FAIL a mint here must be an account
@@ -13,7 +15,7 @@
 // GUARD-CHECK-FAIL a key is an account or a Pubkey, and this has type
 // A decorator of a struct that accounts<T>() reads is refused where the struct is declared, by
 // the form it was written in: an unknown name, a pair of seeds and bump that is not a pair, a
-// target that is not a field, a field without data, a token decorator on a field that is not a
+// target that is not a field, a field without data, a field its data lacks (also through a type alias), a token decorator on a field that is not a
 // token account, a token program argument, and an argument that is not an expression of
 // accounts, fields of their data, calls, operators, casts and literals.
 // RED MEANS: accounts<T>() accepted a decorator it does not enforce, so a constraint written on
@@ -71,6 +73,18 @@ export struct Plain {
 	@hasOne(wallet) wallet: Signer; // GUARD-REFUSED
 }
 
+export type SafeView = Safe;
+
+export struct Missing {
+	wallet: Signer;
+	@hasOne(wallet) safe: Mutable<Safe>; // GUARD-REFUSED
+}
+
+export struct MissingThroughAlias {
+	wallet: Signer;
+	@hasOne(wallet) safe: Mutable<SafeView>; // GUARD-REFUSED
+}
+
 export struct Unknown {
 	@label safe: Mutable<Safe>; // GUARD-REFUSED
 }
@@ -114,6 +128,8 @@ function run(): Result<uint64, ProgramError> {
 	const j = try accounts<NotAKey>();
 	const k = try accounts<PubkeyMint>();
 	const l = try accounts<Unpinned>(); // GUARD-REFUSED
+	const m = try accounts<Missing>();
+	const n = try accounts<MissingThroughAlias>();
 	return Result.ok(0);
 }
 

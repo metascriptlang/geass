@@ -1,9 +1,10 @@
-import { DeclKind, Node, NodeKind, bindSym, define, expansionFile, getImpl, sameType, stringValue } from "std/meta";
+import { DeclKind, Node, NodeKind, bindSym, define, expansionFile, getImpl, getTypeImpl, sameType, stringValue } from "std/meta";
 import { derivedAddressOf } from "./pda";
 import { accountAddressOf, keyAddressOf, slottedTable } from "./accountSeeds";
 import { namedWord } from "./discriminator";
 import { ProgramError } from "./error";
 import { accountFieldsValid, zeroAccountFieldsValid } from "./accountValidation";
+import { accountDataClassRefusal } from "./accountLayout";
 import {
 	Account,
 	SlottedSeeds,
@@ -889,29 +890,15 @@ export macro accounts(): Node {
 		if (open < 0) { return false; }
 		const outer = written.slice(0, open);
 		if (outer != "Owned" && outer != "Mutable" && outer != "Delegated") { return false; }
-		const target = getImpl(bindSym(written.slice(open + 1, written.length - 1)));
-		if (target == null) {
-			error("accounts<" + decl.interfaceName + ">(): field '" + names[owner] +
-				"' holds '" + written + "', whose fields are not visible where accounts<T>() is " +
-				"called: import the struct", at);
+		const data = getTypeImpl(shape.typExprFieldTypes[owner].typExprArgs[0]);
+		if (data == null || data!.kind !== NodeKind.TypeObject) {
+			error("accounts<" + decl.interfaceName + ">(): field '" + names[owner] + "' holds '" + written +
+				"', and its data is not a struct, so a field of it cannot be named", at);
 		}
-		function declares(from: Node): boolean {
-			for (const own of from.interfaceFields) {
-				if (own == property) { return true; }
-			}
-			for (const base of from.interfaceExtends) {
-				const parent = getImpl(bindSym(base));
-				const unreadable = unreadableBase(from, base, parent);
-				if (unreadable != "") {
-					error("accounts<" + decl.interfaceName + ">(): field '" + names[owner] + "' holds '" + written +
-						"', and '" + from.interfaceName + "' extends '" + base + "', whose fields accounts<T>() " +
-						"cannot read: " + unreadable, at);
-				}
-				if (declares(parent!)) { return true; }
-			}
-			return false;
+		for (const own of data!.typExprFieldNames) {
+			if (own == property) { return true; }
 		}
-		return declares(target!);
+		return false;
 	}
 
 	function rewrite(n: Node): Node {
@@ -1147,6 +1134,12 @@ export macro accounts(): Node {
 				"', and where accounts<T>() is called '" + inner + "' means another type, '" + meant!.resolvedSym!.name +
 				"' of '" + meant!.resolvedSym!.modulePath + "'; import the '" + inner + "' the field was declared with " +
 				"under that name, or call accounts<T>() in the module that declares the field", shape);
+		}
+		const classRefusal = (base == "Owned" || base == "Mutable" || base == "Delegated") && reflected.kind === NodeKind.TypeGeneric
+			? accountDataClassRefusal(reflected.typExprArgs[0]) : "";
+		if (classRefusal != "") {
+			const named = getImpl(meant);
+			error(classRefusal, named != null && named!.resolvedSym!.modulePath == expansionFile() ? named! : shape);
 		}
 		proofKinds.push(base);
 		const index: Node = {

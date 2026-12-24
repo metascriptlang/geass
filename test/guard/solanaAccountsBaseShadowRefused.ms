@@ -5,7 +5,6 @@
 // GUARD-CHECK-FAIL accounts<PinnedLeaf>(): 'PinnedMiddle' extends 'PinnedRoot', whose fields accounts<T>() cannot read: 'PinnedRoot' names the struct 'PinnedRoot' of
 // GUARD-CHECK-FAIL accounts<NamedChild>(): 'NamedChild' extends 'PinnedNamed', whose fields accounts<T>() cannot read: 'PinnedNamed' names the struct 'Decoy' of
 // GUARD-CHECK-FAIL accounts<Borrowed>(): 'Borrowed' extends 'FarBase', whose fields accounts<T>() cannot read: 'FarBase' names the struct 'FarBase' of
-// GUARD-CHECK-FAIL field 'vault' holds 'Owned<KeptChild>', and 'KeptChild' extends 'KeptBase', whose fields accounts<T>() cannot read: 'KeptBase' names the struct 'KeptBase' of
 // GUARD-CHECK-FAIL which may not be the base
 // GUARD-CHECK-FAIL accounts<AliasChild>(): 'AliasChild' extends 'AliasBase', whose fields accounts<T>() cannot read: 'AliasBase' is not a struct where accounts<T>() is called
 // GUARD-CHECK-FAIL local struct 'NearBase' is not supported yet
@@ -14,7 +13,7 @@
 // mean one struct: accounts<T>() is called in the module that declares the extending struct, or
 // the struct the name finds is declared in that module under that name. Each call below finds
 // another struct: one this module declares (ahead of the import, after the call, with a decorator
-// the base lacks, two structs up, under the data struct of an account), another struct of the
+// the base lacks, two structs up), another struct of the
 // declaring module imported under the base's name, and the base itself when the declaring module
 // imports it, which a struct of that name from anywhere else cannot be told from. The last two tags
 // are what the first case stands on: within one module a base name means one struct, because a
@@ -24,23 +23,14 @@
 // declared with, and dropped the @address, @seeds, @hasOne or @constraint its real base declares.
 struct PinnedEarly { authority: Signer; }
 
-import {
-	Owned, ProgramError, Pubkey, Signer, Writable, accounts, address, failWith, hasOne,
-} from "std/solana";
+import { ProgramError, Pubkey, Signer, Writable, accounts, address, failWith } from "std/solana";
 import { FarBase } from "./fixtures/solanaFarBase";
 import {
-	Borrowed, Decoy as PinnedNamed, EarlyChild, KeptChild, LateChild, NamedChild, OpenChild, PinnedLeaf, PinnedMiddle,
+	Borrowed, Decoy as PinnedNamed, EarlyChild, LateChild, NamedChild, OpenChild, PinnedLeaf, PinnedMiddle,
 } from "./fixtures/solanaShadowedBase";
 
 struct OpenBase { @address(Pubkey.zero()) authority: Signer; }
 struct PinnedRoot { authority: Signer; }
-struct KeptBase { owner: Pubkey; }
-
-struct KeptAccounts {
-	owner: Signer;
-	@hasOne(owner) vault: Owned<KeptChild>; // GUARD-REFUSED
-}
-
 struct NearBase { @address(Pubkey.zero()) authority: Signer; }
 struct NearChild extends NearBase { target: Writable; }
 
@@ -67,9 +57,8 @@ function run(): Result<uint64, ProgramError> {
 	const leaf = try accounts<PinnedLeaf>(); // GUARD-REFUSED
 	const named = try accounts<NamedChild>(); // GUARD-REFUSED
 	const borrowed = try accounts<Borrowed>(); // GUARD-REFUSED
-	const kept = try accounts<KeptAccounts>();
 	return Result.ok(early.authority.lamports() + late.authority.lamports() + open.authority.lamports() +
-		leaf.authority.lamports() + named.authority.lamports() + borrowed.owner.lamports() + kept.vault.data().limit);
+		leaf.authority.lamports() + named.authority.lamports() + borrowed.owner.lamports());
 }
 
 struct PinnedLate { authority: Signer; }

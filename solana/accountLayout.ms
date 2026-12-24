@@ -31,6 +31,20 @@ function layoutError(type: Node, path: string, reason: string): never {
 	throw new Error("SOLANA_ACCOUNT_FIELD: '" + path + "' " + reason);
 }
 
+function accountClassRefusal(name: string): string {
+	return "'" + name + "' is a class, and an account type is a struct, a fixed wire layout: declare it with 'struct' instead of 'class'";
+}
+
+export function accountDataClassRefusal(data: Node): string {
+	if (typeKind(data) != TypeKind.Ref) { return ""; }
+	const held = (data as TypeGenericData).typExprArgs[0];
+	const body = held.kind === NodeKind.Identifier ? getTypeImpl(held) : held;
+	if (body == null || body.kind !== NodeKind.TypeObject) {
+		throw new Error("internal: the checked type of a reference-type account has no object body");
+	}
+	return accountClassRefusal((body as TypeObjectData).typExprTypeName);
+}
+
 function layoutOf(type: Node, path: string): AccountLayout {
 	const originalKind = typeKind(type);
 	if (originalKind == TypeKind.Ref || originalKind == TypeKind.Ptr ||
@@ -122,6 +136,9 @@ function layoutOf(type: Node, path: string): AccountLayout {
 }
 
 export function accountLayout(type: Node): AccountLayout {
+	if (type.kind == NodeKind.TypeObject && typeKind(type) == TypeKind.Ref) {
+		throw new Error("SOLANA_ACCOUNT_CLASS: " + accountClassRefusal((type as TypeObjectData).typExprTypeName));
+	}
 	const layout = layoutOf(type, "account");
 	if (layout.kind != "struct") { layoutError(type, "account", "must be a struct"); }
 	return layout;
