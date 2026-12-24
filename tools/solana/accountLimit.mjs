@@ -14,7 +14,7 @@ import { LiteSVM } from "litesvm";
 
 const [limitedPath, defaultPath] = process.argv.slice(2);
 if (!limitedPath || !defaultPath) {
-	console.error("usage: node accountLimit.mjs <limit2.so> <default.so>   (msc build tools/solana/accountLimitProbe.ms --os=solana --release [--passC=-DMS_SOL_MAX_ACCOUNTS=2] --output=…)");
+	console.error("usage: node accountLimit.mjs <limit2.so> <default.so>   (msc build tools/solana/accountLimitProbe.ms --os=solana --release [-d:MS_SOL_MAX_ACCOUNTS=2] --output=…)");
 	process.exit(2);
 }
 
