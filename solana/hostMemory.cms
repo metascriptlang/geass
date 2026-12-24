@@ -33,7 +33,6 @@ when (!solana) {
 		return faultText;
 	}
 
-	@checks(false)
 	@exportName("msSolHostCopy")
 	function hostCopy(destination: uint64, source: uint64, length: uint64): void {
 		if (destination < source + length && source < destination + length) {
@@ -48,7 +47,6 @@ when (!solana) {
 		memset(destination as Ptr<void>, value as int32, length);
 	}
 
-	@checks(false)
 	@exportName("msSolHostCompare")
 	function hostCompare(left: uint64, right: uint64, length: uint64): int32 {
 		const a = left as Ptr<uint8>;
