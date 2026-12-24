@@ -2,6 +2,7 @@ import {
 	Account,
 	AssociatedToken,
 	Mutable,
+	Owned,
 	Program,
 	Pubkey,
 	Signer,
@@ -87,6 +88,27 @@ struct Flagged extends Bumped { flag: uint8; }
 struct InheritedSeedAccounts {
 	@seeds("one", leBytes(bumped.seed)) @bump(bumped.bump) bumped: Mutable<Bumped>;
 	@seeds("two", flagged.maker, [flagged.flag], leBytes(flagged.seed)) @bump(flagged.bump) flagged: Mutable<Flagged>;
+}
+
+type BumpedView = Bumped;
+type FlaggedView = Flagged;
+type FlaggedViewOfView = FlaggedView;
+
+struct AliasedSeedAccounts {
+	@seeds("one", leBytes(bumped.seed)) @bump(bumped.bump) bumped: Mutable<BumpedView>;
+	@seeds("two", flagged.maker, [flagged.flag], leBytes(flagged.seed)) @bump(flagged.bump) flagged: Owned<FlaggedViewOfView>;
+}
+
+enum AliasedOp { Alias }
+
+function aliasedIdl(): string {
+	return anchorIdl<AliasedOp>({
+		name: "aliased",
+		Alias: [AliasedSeedAccounts],
+		accounts: [],
+		events: [],
+		errors: "",
+	});
 }
 
 function inheritedIdl(): string {
@@ -255,4 +277,11 @@ test "a seed reaches the fields the account's data declares and inherits one and
 		"{\"kind\":\"account\",\"path\":\"flagged.maker\",\"account\":\"Flagged\"}," +
 		"{\"kind\":\"account\",\"path\":\"flagged.flag\",\"account\":\"Flagged\"}," +
 		"{\"kind\":\"account\",\"path\":\"flagged.seed\",\"account\":\"Flagged\"}]}}") >= 0;
+}
+
+test "a seed that names a field of data held through a type alias names the struct the alias means" {
+	const idl = aliasedIdl();
+	assert idl.indexOf("{\"kind\":\"account\",\"path\":\"bumped.seed\",\"account\":\"Bumped\"}") >= 0;
+	assert idl.indexOf("{\"kind\":\"account\",\"path\":\"flagged.maker\",\"account\":\"Flagged\"}") >= 0;
+	assert idl.indexOf("{\"kind\":\"account\",\"path\":\"flagged.seed\",\"account\":\"Flagged\"}") >= 0;
 }

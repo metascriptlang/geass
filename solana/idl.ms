@@ -1,6 +1,7 @@
 import { Node, NodeKind, bindSym, define, expansionFile, getImpl, getSize, getTypeImpl, sameType, stringValue } from "std/meta";
 import { Pubkey } from "./pubkey";
 import { Bytes } from "./bytes";
+import { accountDataClassRefusal } from "./accountLayout";
 import {
 	accountDiscriminator,
 	eventDiscriminator,
@@ -107,18 +108,22 @@ export macro anchorIdl(spec: Node): Node {
 		const open = written.indexOf("<");
 		const wrapper = open < 0 ? "" : written.slice(0, open);
 		if (wrapper != "Owned" && wrapper != "Mutable" && wrapper != "Delegated") { return ""; }
-		const dataName = written.slice(open + 1, written.length - 1);
-		refuseNamesake(dataName, held.typExprFieldTypes[nameIndex(held.typExprFieldNames, base)].typExprArgs[0],
-			"account '" + base + "' holds '" + written + "'");
-		const data = getImpl(bindSym(dataName));
-		if (data == null) { return ""; }
-		const dataFields: string[] = [];
-		const dataTypes: string[] = [];
-		inheritedFirst(data!, dataFields, dataTypes, []);
-		const member = nameIndex(dataFields, expr.property);
-		if (member < 0 || !encodesRaw(need, dataTypes[member])) { return ""; }
+		const dataType = held.typExprFieldTypes[nameIndex(held.typExprFieldNames, base)].typExprArgs[0];
+		const classRefusal = accountDataClassRefusal(dataType);
+		if (classRefusal != "") { error("anchorIdl: account '" + base + "' holds '" + written + "': " + classRefusal, spec); }
+		const data = getTypeImpl(dataType);
+		if (data == null || data!.kind !== NodeKind.TypeObject) {
+			error("anchorIdl: account '" + base + "' holds '" + written + "', and its data is not a struct, so a field of it " +
+				"cannot be named in a seed", spec);
+		}
+		const member = nameIndex(data!.typExprFieldNames, expr.property);
+		if (member < 0) { return ""; }
+		const memberType = getTypeImpl(data!.typExprFieldTypes[member]);
+		if (memberType == null || !encodesRaw(need, memberType!.kind == NodeKind.Identifier ? memberType!.name : memberType!.typExprTypeName)) {
+			return "";
+		}
 		return "{\"kind\":\"account\",\"path\":\"" + snakeCase(base) + "." + snakeCase(expr.property) +
-			"\",\"account\":\"" + dataName + "\"}";
+			"\",\"account\":\"" + data!.typExprTypeName + "\"}";
 	}
 
 	function seedJson(seed: Node, fields: string[], fieldTypes: string[], held: Node, argNames: string[], argTypes: string[]): string {
@@ -423,9 +428,9 @@ export macro anchorIdl(spec: Node): Node {
 	while (d < typeNames.length) {
 		const typeName = typeNames[d];
 		const decl = getImpl(bindSym(typeName));
-		if (decl == null || decl!.kind == NodeKind.EnumDecl) {
+		if (decl == null || (decl!.kind !== NodeKind.StructDecl && decl!.kind !== NodeKind.InterfaceDecl)) {
 			error("anchorIdl: type '" + typeName + "' must be a struct visible where anchorIdl " +
-				"is called; import it there", spec);
+				"is called; import it there, and declare it with 'struct' when it is a class", spec);
 		}
 		const fields: string[] = [];
 		const fieldTypes: string[] = [];
