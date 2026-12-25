@@ -1,18 +1,10 @@
 import { readFileSync } from "node:fs";
-import { BN, BorshInstructionCoder } from "@coral-xyz/anchor";
+import anchor from "@coral-xyz/anchor";
 import { LiteSVM } from "litesvm";
-import {
-	address,
-	appendTransactionMessageInstruction,
-	createKeyPairSignerFromPrivateKeyBytes,
-	createTransactionMessage,
-	lamports,
-	pipe,
-	setTransactionMessageFeePayerSigner,
-	setTransactionMessageLifetimeUsingBlockhash,
-	signTransactionMessageWithSigners,
-} from "@solana/kit";
+import { address, lamports } from "@solana/kit";
+import { keypair, signedTransaction } from "./svm.mjs";
 
+const { BN, BorshInstructionCoder } = anchor;
 const [programPath, idlPath] = process.argv.slice(2);
 if (!programPath || !idlPath) {
 	throw new Error("usage: node fixedArgumentArrays.mjs <solanaFixedArgumentArrays.so> <idl.json>");
@@ -22,7 +14,7 @@ const coder = new BorshInstructionCoder(idl);
 const programId = address(idl.address);
 const svm = new LiteSVM().withBuiltins().withSysvars().withDefaultPrograms();
 svm.addProgramFromFile(programId, programPath);
-const payer = await createKeyPairSignerFromPrivateKeyBytes(new Uint8Array(32).fill(11));
+const payer = await keypair(11);
 svm.airdrop(payer.address, lamports(10_000_000_000n));
 const full = new Uint8Array(87);
 full[8] = 1;
@@ -55,20 +47,13 @@ async function check(data, rejected, label, name = "read") {
 		if (!wire.equals(Buffer.from(data))) throw new Error(`${label}: Anchor wire differs`);
 	}
 	const instruction = { programAddress: programId, accounts: [], data: wire };
-	const message = pipe(
-		createTransactionMessage({ version: 0 }),
-		m => setTransactionMessageFeePayerSigner(payer, m),
-		m => setTransactionMessageLifetimeUsingBlockhash({
-			blockhash: svm.latestBlockhash(), lastValidBlockHeight: 1000n,
-		}, m),
-		m => appendTransactionMessageInstruction(instruction, m),
-	);
-	const transaction = await signTransactionMessageWithSigners(message);
+	const transaction = await signedTransaction(svm, payer, instruction);
 	const result = svm.simulateTransaction(transaction);
 	const failed = result.constructor.name === "FailedTransactionMetadata";
 	if (failed !== rejected) throw new Error(`${label}: ${failed ? result.err() : "unexpected acceptance"}`);
 	if (rejected) {
-		if (!result.err().toString().includes("code: 102")) throw new Error(`${label}: ${result.err()}`);
+		const code = data.length < 8 ? 100 : 102;
+		if (!result.err().toString().includes(`code: ${code}`)) throw new Error(`${label}: ${result.err()}`);
 	} else {
 		const score = name === "scalar" ? 29 : data[8] + data[86] * 1000 +
 			data.slice(9, 86).reduce((sum, byte, index) => sum + byte * (index + 1), 0);
@@ -100,7 +85,7 @@ for (const offset of [9, 12, 13, 20, 21, 52, 53, 85]) for (let byte = 0; byte < 
 	data[offset] = byte;
 	await check(data, false, `byte offset=${offset} byte=${byte}`);
 }
-const scalar = coder.encode("scalar", scalarInput);
+const scalar = new Uint8Array(coder.encode("scalar", scalarInput));
 for (let length = 0; length < scalar.length; length++) {
 	await check(scalar.slice(0, length), true, `scalar length=${length}`, "scalar");
 }
