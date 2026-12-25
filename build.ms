@@ -1,37 +1,48 @@
 import {
-	Arg, BuildNode, LazyPath, addPrefixedDepFileOutputArg, addPrefixedOutputFileArg, executable, glob, mscExe,
-	path, project, runArtifact, step, systemCommand, test as testOf,
+	Arg, BuildNode, LazyPath, addPrefixedDepFileOutputArg, addPrefixedOutputFileArg, captureStdOut, executable, glob,
+	mscExe, path, project, runArtifact, step, systemCommand, test as testOf,
 } from "std/build";
 
 project({
 	resolve: { alias: { "geass/": "./" } },
 	fmt: { useTabs: true },
-	package: { name: "geass", version: "0.1.0" },
+	package: { name: "geass", version: "0.1.0", license: "MIT" },
 });
 
 const JS = "--target=js";
 const SBPF = "--os=solana";
 const RELEASE = "--release";
 
-function tested(file: string, args: string[] = []): BuildNode {
-	const c = testOf({ entry: path(file), testsInDir: true, args });
-	c.expectStdOutMatch("✓ ");
-	return c;
+function tested(file: string, args: string[] = []): LazyPath {
+	return testOf({ entry: path(file), testsInDir: true, args }).captureStdOut();
 }
 
 const onC = [
 	"solana/test.ms", "solana/hostTest.ms", "solana/token.ms", "solana/index.ms", "solana/vrf.ms", "solana/idlTest.ms",
 	"solana/simulatorProgramsTest.ms", "solana/simulatorTokenTest.ms", "solana/simulatorInvokeTest.ms",
+	"solana/arithmetic.ms", "solana/signers.ms", "examples/onchainCounter/rules.ms",
 	"examples/escrow/program.ms", "examples/escrow/idl.cms", "examples/anchorBench/helloworld/program.ms",
 	"examples/anchorBench/vault/hostTest.ms",
 	"test/solanaFrames.ms", "test/solanaSyscalls.ms",
 ];
-const onJs = ["solana/memoryMachineTest.jms", "solana/kernelTest.jms"];
+const onJs = [
+	"solana/memoryMachineTest.jms", "solana/kernelTest.jms", "solana/memoryViewTest.jms", "solana/typedViewTest.jms",
+];
 const onBoth = [
 	"solana/accountCodecTest.ms", "solana/memoryTest.ms", "solana/simulatorContextTest.ms",
 	"solana/simulatorSeedsTest.ms", "solana/simulatorMetasTest.ms", "solana/simulatorLogTest.ms",
-	"solana/simulatorHostTest.ms",
+	"solana/simulatorHostTest.ms", "solana/accountLayoutTextTest.ms",
 ];
+const testReports = onC.concat(onBoth).map((file: string): LazyPath => tested(file))
+	.concat(onBoth.concat(onJs).map((file: string): LazyPath => tested(file, [JS])));
+const everyTestRuns = runArtifact(executable({ entry: path("test/everyTestRuns.ms") }), [], {
+	expectExitCode: 0,
+	description: "every file that holds tests is run by a test node",
+});
+for (const report of testReports) everyTestRuns.addFileArg(report);
+everyTestRuns.addArgs(["--"]);
+for (const source of glob("solana/*").concat(glob("arbitrum/*")).concat(glob("test/*.ms")).concat(glob("examples/escrow/*ms"))
+	.concat(glob("examples/onchainCounter/*.ms")).concat(glob("examples/anchorBench/*/*.ms"))) everyTestRuns.addFileArg(source);
 
 const guardRunner = executable({ entry: path("test/runGuard.ms") });
 
@@ -51,6 +62,7 @@ const brokenGuards: [string, string][] = [
 	["markedLineCompiles", "line 3 is marked GUARD-REFUSED and compiles"],
 	["unmarkedLines", "marks none GUARD-REFUSED"],
 	["skipped", "checked nothing"],
+	["killed", "signal 9"],
 ];
 
 function refusedByRunner(name: string, why: string): BuildNode {
@@ -68,6 +80,7 @@ const replayPackages = systemCommand(["npm", "ci", "--no-audit", "--no-fund"], {
 	inputs: [path("tools/solana/package-lock.json")],
 	description: "npm ci in tools/solana",
 });
+replayPackages.hasSideEffects = true;
 
 function program(entry: string, args: string[], name: string): LazyPath {
 	const argv: Arg[] = [mscExe(), "build", path(entry), SBPF];
@@ -78,12 +91,17 @@ function program(entry: string, args: string[], name: string): LazyPath {
 	return built;
 }
 
-function replayed(script: string, programs: LazyPath[], prefix: string = ""): BuildNode {
-	const c = systemCommand(["node", path(`tools/solana/${script}.mjs`)], { expectExitCode: 0, description: `LiteSVM ${script}` });
-	for (const built of programs) c.addPrefixedFileArg(prefix, built);
-	c.setEnvironmentVariable("BENCH_REFUSALS", "1");
+const replaySources = glob("tools/solana/*.mjs").concat([path("tools/solana/package-lock.json")]);
+
+function replayed(script: string, programs: LazyPath[], prefixes: string[] = programs.map((): string => "")): BuildNode {
+	const c = systemCommand(["node", path(`tools/solana/${script}.mjs`)], {
+		expectExitCode: 0,
+		inputs: replaySources,
+		env: { BENCH_REFUSALS: "1" },
+		description: `LiteSVM ${script}`,
+	});
+	for (const [i, built] of programs.entries()) c.addPrefixedFileArg(prefixes[i], built);
 	c.deps.push(replayPackages);
-	c.hasSideEffects = true;
 	return c;
 }
 
@@ -91,34 +109,30 @@ function replayedProbe(script: string, probe: string, args: string[]): BuildNode
 	return replayed(script, [program(`tools/solana/${probe}Probe.ms`, args, probe)]);
 }
 
-const escrowIdlRun = systemCommand([mscExe(), "run", path("examples/escrow/idl.cms")], { expectExitCode: 0, description: "escrow IDL" });
-escrowIdlRun.hasSideEffects = true;
-const escrowIdl = escrowIdlRun.captureStdOut();
-
-const benchmarks = systemCommand(["node", path("tools/solana/anchorBench.mjs")], { expectExitCode: 0, description: "LiteSVM anchorBench" });
-for (const [suite, directory] of [["helloworld", "helloworld"], ["vault", "vault"], ["nested", "nested"], ["multisig", "multisig"], ["prop-amm", "propAmm"]]) {
-	benchmarks.addPrefixedFileArg(`${suite}:geass:anchor:`, program(`examples/anchorBench/${directory}/program.ms`, [RELEASE], directory));
+function idlOf(entry: string): LazyPath {
+	return runArtifact(executable({ entry: path(entry) }), [], { expectExitCode: 0, description: `IDL ${entry}` }).captureStdOut();
 }
-benchmarks.setEnvironmentVariable("BENCH_REFUSALS", "1");
-benchmarks.deps.push(replayPackages);
-benchmarks.hasSideEffects = true;
+
+const escrowIdl = idlOf("examples/escrow/idl.cms");
+const benchmarks = ["helloworld", "vault", "nested", "multisig", "propAmm"];
 
 const releaseProbes = [
 	"accountValues", "logText", "createAccountPrefund", "failFirst", "arrayCount", "tokenInterface", "pow", "hostFidelity", "tokenOps",
 ];
 const accountLimit = "tools/solana/accountLimitProbe.ms";
+const securityTxt = "tools/solana/securityTxtProbe.ms";
 
 export const test = step({
 	description: "the host tests of both SDKs, on C and on JS",
-	inputs: onC.concat(onBoth).map((file: string): BuildNode => tested(file))
-		.concat(onBoth.concat(onJs).map((file: string): BuildNode => tested(file, [JS]))),
+	inputs: [everyTestRuns],
 });
 export const guard = step({
 	description: "what the SDKs refuse, and the programs they must build",
 	inputs: glob("test/guard/*.ms").map((file: LazyPath): BuildNode => guarded(file))
 		.concat(glob("test/programs/*.ms").map((file: LazyPath): BuildNode => guarded(file)))
 		.concat(glob("test/programs/*.ms").map((file: LazyPath): BuildNode => guarded(file, [JS])))
-		.concat(brokenGuards.map((broken: [string, string]): BuildNode => refusedByRunner(broken[0], broken[1]))),
+		.concat(brokenGuards.map((broken: [string, string]): BuildNode => refusedByRunner(broken[0], broken[1])))
+		.concat([program("examples/onchainCounter/solana.ms", [RELEASE], "onchainCounter").producer!]),
 });
 export const svm = step({
 	description: "on-chain programs replayed on LiteSVM",
@@ -131,7 +145,19 @@ export const svm = step({
 		]),
 		replayed("escrow", [program("examples/escrow/program.ms", [], "escrowDebug"), escrowIdl]),
 		replayed("escrow", [program("examples/escrow/program.ms", [RELEASE], "escrow"), escrowIdl]),
-		benchmarks,
+		replayed("fixedArgumentArrays", [
+			program("test/guard/fixtures/solanaFixedArgumentArrays.ms", [RELEASE], "fixedArgumentArrays"),
+			idlOf("test/guard/fixtures/solanaFixedArgumentArrayIdl.ms"),
+		]),
+		replayed("securityTxt", [
+			program(securityTxt, [RELEASE, "-d:withSecurityTxt"], "securityTxt"),
+			program(securityTxt, [RELEASE], "noSecurityTxt"),
+		]),
+		replayed(
+			"anchorBench",
+			benchmarks.map((name: string): LazyPath => program(`examples/anchorBench/${name}/program.ms`, [RELEASE], name)),
+			benchmarks.map((name: string): string => `${name == "propAmm" ? "prop-amm" : name}:geass:anchor:`),
+		),
 	]),
 });
 export default step({ description: "test, guard and svm", inputs: [test, guard, svm] });
