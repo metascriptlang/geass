@@ -24,7 +24,7 @@ import {
 	leBytes,
 	seeds,
 	signed,
-} from "std/solana";
+} from "geass/solana";
 import {
 	Mint,
 	TokenAccount,
@@ -32,7 +32,7 @@ import {
 	createAssociatedFor,
 	expectAssociated,
 	transferTokens,
-} from "std/solana/token";
+} from "geass/solana/token";
 import { Escrow, EscrowError, EscrowOp, MakeArgs, escrowError } from "./layout";
 
 export struct MakeAccounts {
@@ -182,9 +182,9 @@ when (testBuild) {
 		TOKEN_PROGRAM_ID,
 		findProgramAddressOf,
 		instructionDiscriminator,
-	} from "std/solana";
-	import { HostAccount, invocations, run, signerIs, textBytes } from "std/solana/host";
-	import { associatedTokenAddress } from "std/solana/token";
+	} from "geass/solana";
+	import { HostAccount, invocations, run, signerIs, textBytes } from "geass/solana/host";
+	import { associatedTokenAddress } from "geass/solana/token";
 
 	function keyOf(seed: uint8): Pubkey {
 		let key = Pubkey.zero();

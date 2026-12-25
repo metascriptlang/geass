@@ -39,8 +39,8 @@ import {
 	hasOne,
 	seeds,
 	tokenMint,
-} from "std/solana";
-import { Mint, TokenAccount } from "std/solana/token";
+} from "geass/solana";
+import { Mint, TokenAccount } from "geass/solana/token";
 
 function label(): void {}
 

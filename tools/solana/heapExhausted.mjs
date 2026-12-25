@@ -58,7 +58,7 @@ function check(what, condition) {
 }
 
 check("the host simulator says the same thing",
-	readFileSync(new URL("../../std/solana/simulatorContext.ms", import.meta.url), "utf8")
+	readFileSync(new URL("../../solana/simulatorContext.ms", import.meta.url), "utf8")
 		.includes("the 32 KiB program heap is exhausted (asked ${size} more bytes at ${position})"));
 
 async function run(op, count, accounts = [program]) {

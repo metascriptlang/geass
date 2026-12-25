@@ -1,4 +1,4 @@
-import { Discriminator, Pubkey, decode, encode } from "std/solana";
+import { Discriminator, Pubkey, decode, encode } from "geass/solana";
 import { CodecHiddenAccount, discriminator, hiddenAccount, hiddenAccountValid } from "./accountCodecFixture";
 import { accountFloat32Bits, accountFloat32FromBits, accountFloat64Bits, accountFloat64FromBits } from "./accountCodecKernel";
 

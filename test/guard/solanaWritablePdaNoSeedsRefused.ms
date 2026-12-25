@@ -9,7 +9,7 @@
 import {
 	Discriminator, Program, ProgramError, System, WritablePda, WritablePda as Slot, WritableSigner,
 	accountDiscriminator, accounts, createPda, failWith,
-} from "std/solana";
+} from "geass/solana";
 
 export struct Pet { points: uint64; }
 export function discriminator(this typeof Pet): Discriminator {

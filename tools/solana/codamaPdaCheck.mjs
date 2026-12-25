@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-// node tools/solana/codamaPdaCheck.mjs <idl.json>; the IDL is the output of `msc run std/solana/idlTest.ms`.
+// node tools/solana/codamaPdaCheck.mjs <idl.json>; the IDL is the output of `msc run solana/idlTest.ms`.
 // @codama/nodes-from-anchor resolves from CODAMA_DIR (a directory holding node_modules), else tools/solana.
 const here = dirname(fileURLToPath(import.meta.url));
 const modules = createRequire(resolve(process.env.CODAMA_DIR ?? here, "package.json"));

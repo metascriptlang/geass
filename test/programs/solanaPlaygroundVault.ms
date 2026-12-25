@@ -1,6 +1,5 @@
 // @stdout: ✓ alice withdraws 0.25 SOL: ok
 // @stdout: ✗ mallory withdraws from alice's vault: refused by the program, ConstraintSeeds (2006)
-// @skip-raiser: std/solana has memory and kernel modules for C and JS only
 // note: the geass playground's vault program; the Solana program and its host simulator print the same lines on C and JS. Its enums drop `export`: a JS bundle exports no enum.
 
 // A vault program. Each user gets a PDA that holds their lamports.
@@ -11,8 +10,8 @@ import {
 	Program, ProgramError, Pubkey, System, SYSTEM_PROGRAM_ID, Writable, WritablePda,
 	WritableSigner, accounts, args, asAccount, bump, failWith, findProgramAddressOf, instruction,
 	instructionDiscriminator, seeds, signed, transfer,
-} from "std/solana";
-import { HostAccount, run } from "std/solana/host";
+} from "geass/solana";
+import { HostAccount, run } from "geass/solana/host";
 
 enum VaultOp {
 	Deposit,

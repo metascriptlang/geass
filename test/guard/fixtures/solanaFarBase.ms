@@ -1,4 +1,4 @@
-import { Discriminator, Pubkey, Signer, Writable, accountDiscriminator } from "std/solana";
+import { Discriminator, Pubkey, Signer, Writable, accountDiscriminator } from "geass/solana";
 
 export struct FarBase { owner: Signer; }
 export struct FarDerived extends FarBase { refund: Writable; }

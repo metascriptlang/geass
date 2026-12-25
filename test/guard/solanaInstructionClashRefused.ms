@@ -6,7 +6,7 @@
 // a discriminator hashes the snake_case of the member's name: two members that differ only in the
 // case of a letter or of an acronym, next to each other or not, are one instruction.
 // RED MEANS: instruction<Op>() compiled an enum whose later member no instruction data selects.
-import { ProgramError, failWith, instruction } from "std/solana";
+import { ProgramError, failWith, instruction } from "geass/solana";
 
 export enum CaseOp { Make, TakeAll, takeAll }
 export enum AcronymOp { InitNFT, InitNft }

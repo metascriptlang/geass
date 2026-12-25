@@ -1,4 +1,4 @@
-import { anchorIdl } from "std/solana/idl";
+import { anchorIdl } from "geass/solana/idl";
 import { Escrow, EscrowError, EscrowOp, MakeArgs } from "./layout";
 import { MakeAccounts, RefundAccounts, TakeAccounts } from "./program";
 

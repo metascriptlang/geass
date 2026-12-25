@@ -5,14 +5,14 @@ import {
 	externalMutable,
 	failWith,
 	instructionData,
-} from "std/solana";
+} from "geass/solana";
 import {
 	InterfaceMint,
 	InterfaceTokenAccount,
 	Mint,
 	TokenAccount,
 	transferTokens,
-} from "std/solana/token";
+} from "geass/solana/token";
 
 function step(): Result<uint64, ProgramError> {
 	const input = instructionData();

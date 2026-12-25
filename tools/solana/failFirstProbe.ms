@@ -1,4 +1,4 @@
-import { ProgramError, failWith, instructionData } from "std/solana";
+import { ProgramError, failWith, instructionData } from "geass/solana";
 
 function main(): void {
 	const op = instructionData().readU8(0);

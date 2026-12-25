@@ -1,3 +1,3 @@
-import { hostProgramEntry } from "std/solana/testHostProgram";
+import { hostProgramEntry } from "geass/solana/testHostProgram";
 
 hostProgramEntry();

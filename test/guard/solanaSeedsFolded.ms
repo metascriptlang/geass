@@ -10,7 +10,7 @@
 // unit test reaches. A static syscall is `call imm` with src 0 and imm = murmur3 of its name:
 // sol_sha256 0x11f49d86, sol_curve_validate_point 0xaa2607ca. The host tests of the fixture
 // pin that the folded address accepts the canonical account and refuses others. The compiler
-// under test is $MSC, else `./msc`.
+// under test is $MSC, else `msc`.
 //
 // RED PRE-FIX: the folded build called sol_sha256 and sol_curve_validate_point; before the
 // macro wire carried intVal, the byte-list seed folded as [0, 0] and the host tests failed.
@@ -21,9 +21,9 @@ import { ensureDir, removeAll, exists, readFile, readFileBytes } from "std/fs";
 
 const root = cwd();
 const mscEnv = env.get("MSC");
-const msc = mscEnv != "" ? mscEnv : `${root}/msc`;
+const msc = mscEnv != "" ? mscEnv : "msc";
 const dir = `${root}/out/guardSolanaSeedsFolded`;
-const fixture = `${root}/src/test/guard/fixtures/solanaSeedsFolded.ms`;
+const fixture = `${root}/test/guard/fixtures/solanaSeedsFolded.ms`;
 const declared = "-d:programId=B7ihZyoXZ1fwAY3TugkiFJ6SXkzJwMuQrxrekBaSmn32";
 const SHA256: uint8[8] = [0x85, 0, 0, 0, 0x86, 0x9d, 0xf4, 0x11];
 const CURVE: uint8[8] = [0x85, 0, 0, 0, 0xca, 0x07, 0x26, 0xaa];
@@ -81,7 +81,7 @@ if (!text.ok) {
 	report(`cannot read ${fixture}`);
 	exit(1);
 }
-const stored = `${root}/src/test/guard/fixtures/solanaSeedsFoldedStored.ms`;
+const stored = `${root}/test/guard/fixtures/solanaSeedsFoldedStored.ms`;
 
 program("folded", fixture, [declared], false, false);
 program("undeclared", fixture, [], true, true);

@@ -106,6 +106,6 @@ test "scratch answers zero past the heap's last byte and an allocation past it s
 	assert msSolHostAlloc(5) == context() + HEAP_SIZE - 8;
 	when (js) {
 		assert stopOf(() => { msSolHostAlloc(1); }) ==
-			"std/solana host: the 32 KiB program heap is exhausted (asked 8 more bytes at 32768)";
+			"geass/solana host: the 32 KiB program heap is exhausted (asked 8 more bytes at 32768)";
 	}
 }

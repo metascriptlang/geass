@@ -1,14 +1,13 @@
 // @stdout: ✓ alice creates the counter: ok
 // @stdout: counter.value = 42 · 24 bytes
-// @skip-raiser: std/solana has memory and kernel modules for C and JS only
 // note: the geass playground's hello program; the Solana program and its host simulator print the same lines on C and JS. Its enums drop `export`: a JS bundle exports no enum.
 
 import {
 	Discriminator, Program, ProgramError, Pubkey, System, SYSTEM_PROGRAM_ID, Writable,
 	WritableSigner, accountDiscriminator, accounts, createPda, failWith, findProgramAddressOf,
 	instruction, instructionDiscriminator,
-} from "std/solana";
-import { HostAccount, run } from "std/solana/host";
+} from "geass/solana";
+import { HostAccount, run } from "geass/solana/host";
 
 export struct Counter {
 	value: uint64;

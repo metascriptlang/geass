@@ -2,7 +2,7 @@
 import {
 	Delegated, Discriminator, Mutable, Owned, ProgramError, Pubkey, Signer, Writable, WritableSigner, accountDiscriminator,
 	accounts, bump, create, createPda, failWith, hasOne, mutable, seeds,
-} from "std/solana";
+} from "geass/solana";
 import { FarKeptChild } from "./fixtures/solanaFarBase";
 import { KeptChild } from "./fixtures/solanaShadowedBase";
 

@@ -1,18 +1,15 @@
-// std/arbitrum is MetaScript over the vm_hooks imports: no runtime/arbitrum C file remains, the module
+// geass/arbitrum is MetaScript over the vm_hooks imports: the module
 // imports exactly the hooks it calls, exports user_entrypoint, and a stub host sees the counter's reads,
 // writes, results and the log events of console.log.
-// RED MEANS runtime/arbitrum/arbitrum.c is back, or a hook import, export or result path changed.
+// RED MEANS a hook import, export or result path changed.
 import { cwd, env, execFileResult } from "std/process";
 import { ensureDir, exists, writeFile } from "std/fs";
 
 const root = cwd();
 const compilerEnv = env.get("MSC");
-const compiler = compilerEnv != "" ? compilerEnv : `${root}/msc`;
+const compiler = compilerEnv != "" ? compilerEnv : "msc";
 const dir = `${root}/out/guardArbitrumHostHooks`;
 if (!ensureDir(dir).ok) throw new Error(`cannot create ${dir}`);
-if (exists(`${root}/runtime/arbitrum/arbitrum.c`)) {
-	throw new Error("runtime/arbitrum/arbitrum.c exists: std/arbitrum is no longer the whole adapter");
-}
 function build(source: string, output: string): void {
 	const built = execFileResult(compiler, [
 		"build", `${root}/${source}`,
@@ -27,7 +24,7 @@ function build(source: string, output: string): void {
 	}
 }
 build("examples/onchainCounter/arbitrum.ms", `${dir}/counter.wasm`);
-build("src/test/guard/fixtures/arbitrumLog.ms", `${dir}/log.wasm`);
+build("test/guard/fixtures/arbitrumLog.ms", `${dir}/log.wasm`);
 const host = `${dir}/run.cjs`;
 const source = `const fs = require("node:fs");
 const assert = require("node:assert/strict");

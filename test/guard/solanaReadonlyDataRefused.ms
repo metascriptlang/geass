@@ -10,7 +10,7 @@
 // a Mutable<T> compile.
 // RED MEANS: the checker let a write through a read-only account view, so a program writes an
 // account it did not claim writable.
-import { Pubkey, ProgramError, Discriminator, Mutable, Owned, Delegated, accountDiscriminator, failWith, mutable, owned, delegated } from "std/solana";
+import { Pubkey, ProgramError, Discriminator, Mutable, Owned, Delegated, accountDiscriminator, failWith, mutable, owned, delegated } from "geass/solana";
 
 export struct Pet {
 	hearts: uint64;

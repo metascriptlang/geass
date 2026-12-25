@@ -4,7 +4,7 @@ import {
 	instructionData,
 	programId,
 	writableAccount,
-} from "std/solana";
+} from "geass/solana";
 import { Counter, increment } from "./rules";
 
 function execute(): Result<uint64, ProgramError> {

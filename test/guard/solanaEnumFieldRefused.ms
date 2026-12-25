@@ -7,9 +7,9 @@
 // reads one number as the other.
 // RED MEANS: an enum crossed to a client as a number the IDL does not describe, and an enum with
 // explicit values decodes to another member there.
-import { ProgramError, Signer, failWith } from "std/solana";
-import { args, emit } from "std/solana/macro";
-import { anchorIdl } from "std/solana/idl";
+import { ProgramError, Signer, failWith } from "geass/solana";
+import { args, emit } from "geass/solana/macro";
+import { anchorIdl } from "geass/solana/idl";
 
 enum Op { Read }
 enum Stage { Open = 1, Shut = 4 }

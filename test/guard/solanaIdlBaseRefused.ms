@@ -7,8 +7,8 @@
 // arguments, and one declared in another module that is not imported where anchorIdl is called.
 // RED MEANS: anchorIdl described a struct without the accounts or the fields it inherits, and a
 // client built from the IDL sends the wrong accounts or reads the data at the wrong offsets.
-import { Pubkey, Signer, Writable } from "std/solana";
-import { anchorIdl } from "std/solana/idl";
+import { Pubkey, Signer, Writable } from "geass/solana";
+import { anchorIdl } from "geass/solana/idl";
 import { FarDerived, FarKeptChild } from "./fixtures/solanaFarBase";
 
 enum Op { Read }

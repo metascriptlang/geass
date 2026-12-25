@@ -12,7 +12,7 @@
 // value that is not a string literal, a field written twice, a value holding a block marker, and
 // fields that are not an object literal.
 // RED MEANS: securityTxt emitted a block a reader cannot parse, or lost the error that names the field.
-import { securityTxt } from "std/solana";
+import { securityTxt } from "geass/solana";
 
 const runtimeText = "https://example";
 const fields = { name: "a", projectUrl: "b", contacts: "c", policy: "d" };

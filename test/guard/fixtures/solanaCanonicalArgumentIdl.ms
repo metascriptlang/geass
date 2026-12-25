@@ -1,6 +1,6 @@
-import { anchorIdl } from "std/solana/idl";
-import { Pubkey } from "std/solana/pubkey";
-import { Bytes } from "std/solana/bytes";
+import { anchorIdl } from "geass/solana/idl";
+import { Pubkey } from "geass/solana/pubkey";
+import { Bytes } from "geass/solana/bytes";
 
 type HiddenKeys = Pubkey[2];
 type HiddenBytes = Bytes;

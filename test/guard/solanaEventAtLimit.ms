@@ -1,7 +1,7 @@
 // GUARD-OS solana
 // An event of exactly 1024 bytes with its discriminator, the largest the stack buffer holds, builds.
 // RED MEANS: emit refuses an event that fits the buffer.
-import { Pubkey, emit, programId } from "std/solana";
+import { Pubkey, emit, programId } from "geass/solana";
 
 struct Crowd {
 	key0: Pubkey;

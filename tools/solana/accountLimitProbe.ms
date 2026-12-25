@@ -1,4 +1,4 @@
-import { account, accountCount, instructionData, logU64 } from "std/solana";
+import { account, accountCount, instructionData, logU64 } from "geass/solana";
 
 function main(): void {
 	const counted = accountCount();

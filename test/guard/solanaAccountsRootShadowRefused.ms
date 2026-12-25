@@ -17,7 +17,7 @@
 // @seeds, @hasOne or @constraint T declares, and returned the other struct.
 struct PinnedEarly { authority: Signer; target: Writable; }
 
-import { ProgramError, Pubkey, Signer, Writable, accounts, address, failWith } from "std/solana";
+import { ProgramError, Pubkey, Signer, Writable, accounts, address, failWith } from "geass/solana";
 import {
 	OpenRoot as Open, PinnedAway as Away, PinnedEarly as Early, PinnedLate as Late, PinnedLone as Lone,
 	PinnedRenamed as Renamed, PinnedTwin as Twin,

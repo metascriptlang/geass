@@ -1,8 +1,7 @@
 // @stdout: security.txt declared
-// @skip-raiser: std/solana has memory and kernel modules for C and JS only
 // note: a program that declares its security.txt block builds and runs on a host and on JS; the block exists only in the C object, and the fields are checked on every target.
 
-import { securityTxt } from "std/solana";
+import { securityTxt } from "geass/solana";
 
 securityTxt({
 	name: "corpus probe",

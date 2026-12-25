@@ -6,7 +6,7 @@
 // the match that reads the result.
 // RED MEANS: instruction<Op>() compiled an enum whose member is reported as a failure, or whose
 // two members reach the same match arm.
-import { ProgramError, failWith, instruction } from "std/solana";
+import { ProgramError, failWith, instruction } from "geass/solana";
 
 export enum SignedOp { Below = -1, Zero = 0 }
 export enum TwinOp { Open = 1, Shut = 1 }

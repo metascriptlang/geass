@@ -1,4 +1,4 @@
-import { ProgramError, args, failWith, instruction, logU64 } from "std/solana";
+import { ProgramError, args, failWith, instruction, logU64 } from "geass/solana";
 
 import { FixedArrayInput, FixedArrayOp, ScalarArrayInput } from "./solanaFixedArgumentArrayTypes";
 

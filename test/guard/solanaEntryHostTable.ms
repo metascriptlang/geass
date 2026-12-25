@@ -3,10 +3,10 @@
 // (MS_SOL_MAX_ACCOUNTS), and an instruction of 256 is refused before the program runs.
 // RED MEANS: reading the accounts moved the heap position (the table was allocated again), the
 // 255th account was lost or the instruction data shifted, or 256 accounts reached the program.
-import { ProgramError, Pubkey, account, accountCount, instructionData, programId } from "std/solana";
-import { HostAccount, REFUSED, run } from "std/solana/host";
+import { ProgramError, Pubkey, account, accountCount, instructionData, programId } from "geass/solana";
+import { HostAccount, REFUSED, run } from "geass/solana/host";
 import { exit } from "std/process";
-import { msSolAlloc } from "std/solana/kernel";
+import { msSolAlloc } from "geass/solana/kernel";
 
 let failed = 0;
 let heapBefore: uint64 = 0;

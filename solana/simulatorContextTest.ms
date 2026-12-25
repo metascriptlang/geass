@@ -99,7 +99,7 @@ test "heap requests round up to eight bytes and are held while they fit what is 
 	assert roundedSize(0xfffffffffffffff9) == 0xfffffffffffffff9;
 	assert CONTEXT_SIZE == 96 && HEAP_SIZE == 32768;
 	assert heapHolds(96, 32672) && !heapHolds(96, 32673) && heapHolds(HEAP_SIZE, 0) && !heapHolds(HEAP_SIZE, 1);
-	assert heapExhausted(16, 32760) == "std/solana host: the 32 KiB program heap is exhausted (asked 16 more bytes at 32760)";
+	assert heapExhausted(16, 32760) == "geass/solana host: the 32 KiB program heap is exhausted (asked 16 more bytes at 32760)";
 }
 
 test "the C host parses the same bytes to the same slots and the same marked records" {

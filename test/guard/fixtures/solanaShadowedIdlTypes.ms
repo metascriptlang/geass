@@ -1,4 +1,4 @@
-import { Mutable, Owned, Pubkey, Signer, Writable, bump, leBytes, seeds } from "std/solana";
+import { Mutable, Owned, Pubkey, Signer, Writable, bump, leBytes, seeds } from "geass/solana";
 
 export struct EarlyInner { a: uint64; }
 export struct EarlyHolder { inner: EarlyInner; }

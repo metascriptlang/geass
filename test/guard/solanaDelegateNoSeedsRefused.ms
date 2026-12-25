@@ -1,6 +1,6 @@
 // GUARD-CHECK-FAIL delegate(): the delegation program takes 1 to 8 seeds, and this list has 0
-import { ProgramError, account } from "std/solana";
-import { DelegationAccounts, DelegationConfig, delegate } from "std/solana/magicblock";
+import { ProgramError, account } from "geass/solana";
+import { DelegationAccounts, DelegationConfig, delegate } from "geass/solana/magicblock";
 
 function step(): Result<uint64, ProgramError> {
 	const one = try account(0);

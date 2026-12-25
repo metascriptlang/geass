@@ -1,4 +1,4 @@
-import { ProgramError, failWith, instructionData, logU64 } from "std/solana";
+import { ProgramError, failWith, instructionData, logU64 } from "geass/solana";
 
 function wide(count: int64, at: int64): void {
 	const words = new Array<uint64>(count);

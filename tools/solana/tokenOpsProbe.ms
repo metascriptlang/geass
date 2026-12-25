@@ -20,7 +20,7 @@ import {
 	signer,
 	writable,
 	writableSigner,
-} from "std/solana";
+} from "geass/solana";
 import {
 	AuthorityType,
 	InterfaceMint,
@@ -44,7 +44,7 @@ import {
 	setAuthorityOf,
 	transferChecked,
 	transferTokens,
-} from "std/solana/token";
+} from "geass/solana/token";
 
 const CREATE_AT_KEYPAIR: uint8 = 0;
 const CREATE_AT_PDA: uint8 = 1;

@@ -1,5 +1,5 @@
 // GUARD-CHECK-FAIL SOLANA_ACCOUNT_FIELD
-import { Discriminator, Owned, ProgramError, accountDiscriminator, owned } from "std/solana";
+import { Discriminator, Owned, ProgramError, accountDiscriminator, owned } from "geass/solana";
 
 export struct UnsafeAccount { pointer: Ptr<uint8>; }
 export function discriminator(this typeof UnsafeAccount): Discriminator {

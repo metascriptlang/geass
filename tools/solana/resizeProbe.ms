@@ -1,6 +1,6 @@
-import { ProgramError, account, createAccount, failWith, instructionData, logU64, minimumBalance, programId } from "std/solana";
-import { recordAddress } from "std/solana/core";
-import { msSolLoadU64 } from "std/solana/memory";
+import { ProgramError, account, createAccount, failWith, instructionData, logU64, minimumBalance, programId } from "geass/solana";
+import { recordAddress } from "geass/solana/core";
+import { msSolLoadU64 } from "geass/solana/memory";
 
 function growAfterCreate(space: uint64, target: uint64, freshIndex: int32, neighbourIndex: int32): Result<uint64, ProgramError> {
 	const payer = try account(0);

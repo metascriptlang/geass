@@ -22,9 +22,9 @@ import {
 	putU64,
 	putU8,
 	signed,
-} from "std/solana";
-import { commit, scheduleTask } from "std/solana/magicblock";
-import { RandomnessRequest, requestRandomness } from "std/solana/vrf";
+} from "geass/solana";
+import { commit, scheduleTask } from "geass/solana/magicblock";
+import { RandomnessRequest, requestRandomness } from "geass/solana/vrf";
 
 function sixteen(a: Account, b: Account): Result<uint64, ProgramError> {
 	let storage: uint8[1024] = [];

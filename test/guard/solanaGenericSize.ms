@@ -1,4 +1,4 @@
-// A generic std/solana function costs one thin wrapper per account type, not one body: the checks
+// A generic geass/solana function costs one thin wrapper per account type, not one body: the checks
 // live in shared cores that take the type's constants (discriminator word, size), and the wrapper
 // only passes them and keeps the typed result. The proof kernels and wrappers marked @inline
 // (external, externalMutable, readArgs) are copied into each caller as
@@ -8,7 +8,7 @@
 // and total text on the linked image.
 //
 // WHY A SUBPROCESS: the observable is the size of linked functions, which only the SBF toolchain
-// produces. The compiler under test is $MSC, else `./msc`; the symbols are read with the
+// produces. The compiler under test is $MSC, else `msc`; the symbols are read with the
 // platform-tools `llvm-readelf`. A host without the SBF toolchain prints GUARD-SKIP, which the
 // runner reports as unscored.
 //
@@ -35,7 +35,7 @@ import { dirname } from "std/fs/path";
 const TYPES = 9;
 const root = cwd();
 const mscEnv = env.get("MSC");
-const msc = mscEnv != "" ? mscEnv : `${root}/msc`;
+const msc = mscEnv != "" ? mscEnv : "msc";
 const dir = `${root}/out/guardSolanaGenericSize`;
 const program = `${dir}/probe.so`;
 
@@ -168,8 +168,8 @@ function probeSource(): string {
 	bump,
 	external,
 	externalMutable,
-} from "std/solana";
-import { Mint, TokenAccount } from "std/solana/token";
+} from "geass/solana";
+import { Mint, TokenAccount } from "geass/solana/token";
 
 export enum ProbeOp {
 `;

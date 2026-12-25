@@ -3,8 +3,8 @@
 // GUARD-CHECK-FAIL anchorIdl: account 'config' holds 'Owned<AliasOfAliasedClass>': 'AliasedClass' is a class, and an account type is a struct, a fixed wire layout: declare it with 'struct' instead of 'class'
 // GUARD-CHECK-FAIL anchorIdl: account 'config' holds 'Mutable<AliasOfMutableClass>': 'MutableClass' is a class, and an account type is a struct, a fixed wire layout: declare it with 'struct' instead of 'class'
 // GUARD-CHECK-FAIL anchorIdl: account 'config' holds 'Owned<AliasOfMode>', and its data is not a struct, so a field of it cannot be named in a seed
-import { Mutable, Owned, Pubkey, Signer, Writable, bump, seeds } from "std/solana";
-import { anchorIdl } from "std/solana/idl";
+import { Mutable, Owned, Pubkey, Signer, Writable, bump, seeds } from "geass/solana";
+import { anchorIdl } from "geass/solana/idl";
 
 enum Op { Read }
 

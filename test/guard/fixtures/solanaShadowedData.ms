@@ -1,7 +1,7 @@
 import {
 	Delegated, Discriminator, Mutable, Owned, Program, Pubkey, Signer, Writable, accountDiscriminator, bump, constraint,
 	hasOne, seeds,
-} from "std/solana";
+} from "geass/solana";
 
 export struct EarlyVault { owner: Pubkey; limit: uint64; }
 export struct EarlyTake { owner: Signer; @hasOne(owner) vault: Owned<EarlyVault>; }

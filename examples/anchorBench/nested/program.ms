@@ -17,7 +17,7 @@ import {
 	hasOne,
 	instruction,
 	seeds,
-} from "std/solana";
+} from "geass/solana";
 
 export enum NestedOp {
 	Initialize,

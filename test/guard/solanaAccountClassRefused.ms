@@ -14,7 +14,7 @@
 import {
 	Delegated, Discriminator, Mutable, Owned, ProgramError, Pubkey, Signer, Writable, WritableSigner, accountDiscriminator,
 	accounts, bump, create, createPda, failWith, hasOne, mutable, seeds,
-} from "std/solana";
+} from "geass/solana";
 
 export class OwnedClass { owner: Pubkey; } // GUARD-REFUSED
 export class MutableClass { owner: Pubkey; } // GUARD-REFUSED

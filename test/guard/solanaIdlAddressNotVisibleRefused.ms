@@ -1,6 +1,6 @@
 // GUARD-CHECK-FAIL @address(HiddenProgramId) names a constant that is not visible where anchorIdl is called
-import { Account, address } from "std/solana";
-import { anchorIdl } from "std/solana/idl";
+import { Account, address } from "geass/solana";
+import { anchorIdl } from "geass/solana/idl";
 
 enum Op { Read }
 

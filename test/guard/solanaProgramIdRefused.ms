@@ -3,7 +3,7 @@
 // A declared program id that is not a base58 public key stops the build at the instruction table,
 // before a folded PDA or the IDL address could take garbage.
 // RED MEANS: the program builds with a malformed id, and its folded addresses are derived from it.
-import { ProgramError, failWith, instruction } from "std/solana";
+import { ProgramError, failWith, instruction } from "geass/solana";
 
 enum Op { Ping }
 

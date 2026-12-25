@@ -1,4 +1,4 @@
-import { Discriminator, Owned, ProgramError, accountDiscriminator, accounts, failWith, instruction, logU64 } from "std/solana";
+import { Discriminator, Owned, ProgramError, accountDiscriminator, accounts, failWith, instruction, logU64 } from "geass/solana";
 export enum ReadOp { Read }
 export enum Species { Cat, Dog, Fox }
 export struct Flags { alive: boolean; kind: Species; }

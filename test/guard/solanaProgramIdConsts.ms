@@ -1,7 +1,7 @@
 // GUARD-OS solana
 // The well-known program ids are module consts initialized by a @comptime call
 // (Nim `evalAtCompileTime` on an `sfCompileTime` callee, NIM-REF CT-32): imported
-// from std/solana they compare in the entry, serve as a CPI's program argument and
+// from geass/solana they compare in the entry, serve as a CPI's program argument and
 // are read through `P.id()` in a generic, and no writable global reaches the SBF link.
 // RED MEANS: an id const stopped folding under --os=solana (E02) or std went back to
 // a function that is not folded at the use.
@@ -16,7 +16,7 @@ import {
 	instructionData,
 	invoke,
 	logU64,
-} from "std/solana";
+} from "geass/solana";
 
 function isProgram<P>(key: Pubkey): boolean {
 	return key == P.id();

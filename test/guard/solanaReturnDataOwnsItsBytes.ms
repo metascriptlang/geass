@@ -4,7 +4,7 @@
 // The return data is a value that owns its 1024 bytes, as the reference's ReturnData does, so it holds no
 // address: a Bytes view cannot be taken from it.
 // RED MEANS: ReturnData holds a Bytes view into memory the program does not keep alive.
-import { Bytes, ProgramError, failWith, returnData } from "std/solana";
+import { Bytes, ProgramError, failWith, returnData } from "geass/solana";
 
 function main(): void {
 	const found = returnData();

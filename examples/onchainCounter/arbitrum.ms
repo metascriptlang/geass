@@ -3,7 +3,7 @@ import {
 	calldata, selector, requireArguments, uint64At,
 	fromUint64, toUint64, toWord, slot, load, store,
 	msgSender, nonPayable, finish,
-} from "std/arbitrum";
+} from "geass/arbitrum";
 import { Counter, increment } from "./rules";
 
 function execute(): Result<Word, ArbitrumError> {

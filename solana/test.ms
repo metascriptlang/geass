@@ -5256,7 +5256,7 @@ test "the MagicBlock and Hydra modules are linked into this test run, so their h
 	assert HYDRA_PROGRAM_ID != MAGIC_PROGRAM_ID && MAGIC_VAULT_ID != MAGIC_PROGRAM_ID;
 }
 
-test "std/solana gives a native program the Borsh writer and reader its clients use" {
+test "geass/solana gives a native program the Borsh writer and reader its clients use" {
 	let reader = BorshReader.of(BorshWriter.create().u64(7).bytes);
 	const back = reader.u64();
 	assert back.ok;

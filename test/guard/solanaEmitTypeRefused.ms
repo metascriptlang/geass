@@ -8,7 +8,7 @@
 // or a pointer to one: a wider struct, one with the same fields under another name, a struct that
 // extends E, a number and a pointer to another struct are each refused.
 // RED MEANS: emit<E>() logged a value of another type under E's discriminator and layout.
-import { Discriminator, ProgramError, Pubkey, accountDiscriminator, emit, failWith, owned } from "std/solana";
+import { Discriminator, ProgramError, Pubkey, accountDiscriminator, emit, failWith, owned } from "geass/solana";
 
 export struct Paid { amount: uint64; }
 export struct Refunded { amount: uint64; receiver: Pubkey; }

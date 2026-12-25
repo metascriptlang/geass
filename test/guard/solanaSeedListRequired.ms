@@ -13,7 +13,7 @@ import {
 	findProgramAddressOf,
 	programAddress,
 	pubkeyOf,
-} from "std/solana";
+} from "geass/solana";
 
 function main(): void {
 	const seeds = ["pet", "dog"];

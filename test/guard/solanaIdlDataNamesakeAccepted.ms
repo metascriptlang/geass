@@ -4,8 +4,8 @@
 // while this module declares a struct of the same name with other fields.
 // RED MEANS: anchorIdl refused an account whose data it can read, or read the seed's field from a
 // struct the account does not hold.
-import { Pubkey } from "std/solana";
-import { anchorIdl } from "std/solana/idl";
+import { Pubkey } from "geass/solana";
+import { anchorIdl } from "geass/solana/idl";
 import { KeyTake, RoundTake } from "./fixtures/solanaShadowedIdlTypes";
 
 enum Op { Read }

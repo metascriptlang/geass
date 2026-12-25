@@ -107,5 +107,5 @@ export function heapHolds(position: uint64, size: uint64): boolean {
 }
 
 export function heapExhausted(size: uint64, position: uint64): string {
-	return `std/solana host: the 32 KiB program heap is exhausted (asked ${size} more bytes at ${position})`;
+	return `geass/solana host: the 32 KiB program heap is exhausted (asked ${size} more bytes at ${position})`;
 }

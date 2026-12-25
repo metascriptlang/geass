@@ -10,7 +10,7 @@ import {
 	createPda,
 	failWith,
 	instruction,
-} from "std/solana";
+} from "geass/solana";
 
 export enum HelloOp {
 	Init,
@@ -57,8 +57,8 @@ when (!testBuild) {
 }
 
 when (testBuild) {
-	import { Pubkey, SYSTEM_PROGRAM_ID, declaredProgramId, findProgramAddressOf, instructionDiscriminator } from "std/solana";
-	import { HostAccount, run } from "std/solana/host";
+	import { Pubkey, SYSTEM_PROGRAM_ID, declaredProgramId, findProgramAddressOf, instructionDiscriminator } from "geass/solana";
+	import { HostAccount, run } from "geass/solana/host";
 
 	function holder(key: Pubkey, owner: Pubkey, lamports: uint64): HostAccount {
 		return { key: key, owner: owner, lamports: lamports, data: [], signer: false, writable: true, executable: false };

@@ -6,7 +6,7 @@
 // or a trigraph reaches the ELF unchanged, and the program that declares it still passes `msc test`.
 //
 // WHY A SUBPROCESS: the observable is the linked `.so`, which no unit test reaches. The compiler under
-// test is $MSC, else `./msc`.
+// test is $MSC, else `msc`.
 //
 // RED PRE-FIX: `retain` removed from the emitted attribute: no block in the ELF.
 // GREEN POST-FIX: GUARD-OK.
@@ -16,9 +16,9 @@ import { ensureDir, removeAll, readFile } from "std/fs";
 
 const root = cwd();
 const mscEnv = env.get("MSC");
-const msc = mscEnv != "" ? mscEnv : `${root}/msc`;
+const msc = mscEnv != "" ? mscEnv : "msc";
 const dir = `${root}/out/guardSolanaSecurityTxt`;
-const fixtures = `${root}/src/test/guard/fixtures`;
+const fixtures = `${root}/test/guard/fixtures`;
 
 let failed = 0;
 

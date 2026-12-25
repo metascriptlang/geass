@@ -5,8 +5,8 @@
 // framework's own codes are, and two members of one value give one code.
 // RED MEANS: anchorIdl listed a code under a name the program does not return it for, and a
 // client reports the wrong error.
-import { Signer } from "std/solana";
-import { anchorIdl } from "std/solana/idl";
+import { Signer } from "geass/solana";
+import { anchorIdl } from "geass/solana/idl";
 
 enum Op { Read }
 struct ReadAccounts { owner: Signer; }

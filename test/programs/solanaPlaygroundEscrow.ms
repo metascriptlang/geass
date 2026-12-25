@@ -1,6 +1,5 @@
 // @stdout: ✓ taker pays 300 B and takes the vault: ok
 // @stdout: ✓ maker takes the offer back: ok
-// @skip-raiser: std/solana has memory and kernel modules for C and JS only
 // note: the geass playground's escrow program; the Solana program and its host simulator print the same lines on C and JS. Its enums drop `export`: a JS bundle exports no enum.
 
 import {
@@ -8,16 +7,16 @@ import {
 	ProgramError, Pubkey, System, Writable, WritablePda, WritableSigner, accountDiscriminator,
 	accounts, args, asAccount, associated, bump, close, createPda, externalMutable, failWith,
 	hasOne, instruction, leBytes, seeds, signed,
-} from "std/solana";
+} from "geass/solana";
 import {
 	Mint, TokenAccount, closeTokenAccount, createAssociatedFor, expectAssociated, transferTokens,
-} from "std/solana/token";
+} from "geass/solana/token";
 import {
 	ASSOCIATED_TOKEN_PROGRAM_ID, SYSTEM_PROGRAM_ID, TOKEN_PROGRAM_ID, findProgramAddressOf,
 	instructionDiscriminator,
-} from "std/solana";
-import { HostAccount, run } from "std/solana/host";
-import { associatedTokenAddress } from "std/solana/token";
+} from "geass/solana";
+import { HostAccount, run } from "geass/solana/host";
+import { associatedTokenAddress } from "geass/solana/token";
 
 enum EscrowOp {
 	Make,

@@ -1,11 +1,11 @@
-// The entry of a program that uses std/solana is std's (`std/solana/kernel.cms`): it holds the account
+// The entry of a program that uses geass/solana is std's (`geass/solana/kernel.cms`): it holds the account
 // table in its own frame and parses the input into it before the program runs, as the reference entry
 // does, so no instruction takes the table from the program heap. The table holds at most
 // MS_SOL_MAX_ACCOUNTS accounts, 255 by default and `-d:MS_SOL_MAX_ACCOUNTS=<n>` otherwise; a maximum the
 // runtime cannot send (0, or 256 and up) and the C macro of that name fail the build.
 //
 // WHY A SUBPROCESS: the observable is the C the compiler emits for the entry and the refusals of a
-// build, which a program's own tests cannot reach. The compiler under test is $MSC, else `./msc`.
+// build, which a program's own tests cannot reach. The compiler under test is $MSC, else `msc`.
 // A host without the SBF toolchain prints GUARD-SKIP after the emission checks, which the runner
 // reports as unscored.
 //
@@ -17,7 +17,7 @@ import { writeFile, ensureDir, removeAll, exists, readDir, readFile } from "std/
 
 const root = cwd();
 const mscEnv = env.get("MSC");
-const msc = mscEnv != "" ? mscEnv : `${root}/msc`;
+const msc = mscEnv != "" ? mscEnv : "msc";
 const dir = `${root}/out/guardSolanaEntryTable`;
 
 let failed = 0;
@@ -29,7 +29,7 @@ function report(msg: string): void {
 
 removeAll(dir);
 ensureDir(dir);
-writeFile(`${dir}/prog.ms`, "import { instructionData, logU64 } from \"std/solana\";\nfunction main(): void { logU64(instructionData().length as uint64); }\nmain();\n");
+writeFile(`${dir}/prog.ms`, "import { instructionData, logU64 } from \"geass/solana\";\nfunction main(): void { logU64(instructionData().length as uint64); }\nmain();\n");
 
 function build(args: string[]): ExecFileResult {
 	const all: string[] = ["build", "prog.ms", "--os=solana"];
@@ -61,7 +61,7 @@ if (emitted.exitCode != 0) {
 const text = unitHolding(ENTRY);
 const entry = text.indexOf(ENTRY);
 if (entry < 0) {
-	report("no unit of the program defines the entry of std/solana");
+	report("no unit of the program defines the entry of geass/solana");
 	exit(1);
 }
 const rest = text.slice(entry, text.length);

@@ -1,5 +1,5 @@
-import { seedTable } from "std/solana/accountSeeds";
-import { signingMembers } from "std/solana/signers";
+import { seedTable } from "geass/solana/accountSeeds";
+import { signingMembers } from "geass/solana/signers";
 import {
 	Account,
 	Discriminator,
@@ -31,7 +31,7 @@ import {
 	signedPda,
 	transfer,
 	transferLamports,
-} from "std/solana";
+} from "geass/solana";
 
 export enum MultisigOp { Create, Deposit, SetLabel, ExecuteTransfer, }
 

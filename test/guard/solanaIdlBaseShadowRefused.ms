@@ -17,8 +17,8 @@
 // offsets.
 struct PinnedEarly { intruder: Writable; }
 
-import { Pubkey, Signer, Writable } from "std/solana";
-import { anchorIdl } from "std/solana/idl";
+import { Pubkey, Signer, Writable } from "geass/solana";
+import { anchorIdl } from "geass/solana/idl";
 import { FarBase } from "./fixtures/solanaFarBase";
 import {
 	Borrowed, Decoy as PinnedNamed, EarlyChild, KeptChild, LateChild, NamedChild, PinnedLeaf, PinnedMiddle,

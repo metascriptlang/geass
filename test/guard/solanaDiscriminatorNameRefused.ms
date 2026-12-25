@@ -16,7 +16,7 @@ import {
 	create,
 	failWith,
 	owned,
-} from "std/solana";
+} from "geass/solana";
 
 export struct Pet { value: uint64; }
 export struct Cat { value: uint64; }

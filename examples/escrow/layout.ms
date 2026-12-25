@@ -1,4 +1,4 @@
-import { Discriminator, ProgramError, Pubkey, accountDiscriminator } from "std/solana";
+import { Discriminator, ProgramError, Pubkey, accountDiscriminator } from "geass/solana";
 
 export enum EscrowOp {
 	Make,

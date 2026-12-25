@@ -4,8 +4,8 @@
 // A struct's inherited fields are laid out ahead of its own, and anchorIdl looks for C padding over all of them.
 // RED MEANS: anchorIdl described a zero-copy account whose inherited fields put padding before a
 // field, and a client that reads the fields back to back reads that field at the wrong offset.
-import { Mutable, Signer } from "std/solana";
-import { anchorIdl } from "std/solana/idl";
+import { Mutable, Signer } from "geass/solana";
+import { anchorIdl } from "geass/solana/idl";
 
 enum PetOp {
 	Feed,

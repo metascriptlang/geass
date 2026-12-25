@@ -15,10 +15,10 @@
 // GUARD-CHECK-FAIL solanaAccountForgeRefused.ms:59:
 // GUARD-CHECK-FAIL solanaAccountForgeRefused.ms:61:
 // GUARD-CHECK-FAIL solanaAccountForgeRefused.ms:62:
-// GUARD-CHECK-FAIL Module 'std/solana' has no export 'CpiAccount'
-// GUARD-CHECK-FAIL Module 'std/solana' has no export 'CpiInstruction'
-// GUARD-CHECK-FAIL Module 'std/solana' has no export 'accountAt'
-// GUARD-CHECK-FAIL Module 'std/solana' has no export 'invokeCpi'
+// GUARD-CHECK-FAIL Module 'geass/solana' has no export 'CpiAccount'
+// GUARD-CHECK-FAIL Module 'geass/solana' has no export 'CpiInstruction'
+// GUARD-CHECK-FAIL Module 'geass/solana' has no export 'accountAt'
+// GUARD-CHECK-FAIL Module 'geass/solana' has no export 'invokeCpi'
 // GUARD-CHECK-FAIL 'address' is a private field of 'Account'
 // GUARD-CHECK-FAIL type 'Account' has a private field and can only be built by the module that declares it
 // GUARD-CHECK-FAIL 'd' may be read before it is assigned: type 'Account' has a private field
@@ -30,13 +30,13 @@
 // GUARD-CHECK-FAIL 2 of 2 slots are left without a value: type 'InstructionAccount'
 // GUARD-CHECK-FAIL 'q' may be read before it is assigned: type 'InstructionAccount'
 // An Account is the address of a record the runtime parsed into the input, and an InstructionAccount the key
-// of one: both are built only inside std/solana/core, from an account index the runtime holds, so an author's
+// of one: both are built only inside geass/solana/core, from an account index the runtime holds, so an author's
 // literal, `as`, generic helper, unassigned local or short array builds neither, from the barrel or from core.
 // RED MEANS: an author writes `{ address: 0x400000010 }` or `{ key: 0x400000010, .. }` and the runtime reads
 // that number as an input record when it reads the account or builds a CPI (an access violation, or a mid-record
 // address accepted and the CPI started).
-import { Account, InstructionAccount, CpiAccount, CpiInstruction, accountAt, invokeCpi } from "std/solana"; // GUARD-REFUSED
-import { Account as Direct, InstructionAccount as DirectMeta } from "std/solana/core";
+import { Account, InstructionAccount, CpiAccount, CpiInstruction, accountAt, invokeCpi } from "geass/solana"; // GUARD-REFUSED
+import { Account as Direct, InstructionAccount as DirectMeta } from "geass/solana/core";
 
 function build<T>(): T {
 	return { address: 0x400000010 } as T; // GUARD-REFUSED

@@ -1,5 +1,5 @@
 @emit(`#if !defined(__wasm32__) || !defined(MSOS_BARE) || !defined(MSGC_MANUAL)
-#error "std/arbitrum requires --os=bare --cpu=wasm32 --mm=manual"
+#error "geass/arbitrum requires --os=bare --cpu=wasm32 --mm=manual"
 #endif`);
 @passL("-Wl,--no-entry -Wl,--export=user_entrypoint -Wl,--export-memory");
 

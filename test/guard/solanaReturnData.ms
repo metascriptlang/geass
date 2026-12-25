@@ -11,7 +11,7 @@ import {
 	returnData,
 	returnDataFrom,
 	setReturnData,
-} from "std/solana";
+} from "geass/solana";
 
 function answer(): Result<uint64, ProgramError> {
 	const payload: uint8[3] = [7, 8, 9];

@@ -1,6 +1,6 @@
 // GUARD-CHECK-FAIL 'Stats' ends with 1 byte(s) of C padding
-import { Mutable, Signer } from "std/solana";
-import { anchorIdl } from "std/solana/idl";
+import { Mutable, Signer } from "geass/solana";
+import { anchorIdl } from "geass/solana/idl";
 
 enum PetOp {
 	Feed,

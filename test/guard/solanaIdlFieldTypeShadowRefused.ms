@@ -17,8 +17,8 @@
 // built from the IDL reads the data at the wrong offsets.
 struct EarlyInner { a: uint32; b: uint32; }
 
-import { Signer } from "std/solana";
-import { anchorIdl } from "std/solana/idl";
+import { Signer } from "geass/solana";
+import { anchorIdl } from "geass/solana/idl";
 import {
 	DeepHolder, DeepMiddle, EarlyHolder, FlagHolder, LateHolder, ModeHolder, Moved, TwinHolder,
 	TwinInner as RealTwin,

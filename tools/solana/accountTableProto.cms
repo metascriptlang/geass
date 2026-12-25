@@ -1,10 +1,10 @@
 @include("runtime/solana/solana.h");
 @include("tools/solana/accountTableProto.h");
 
-import { Account, ProgramError } from "std/solana";
-import { Mint, TokenAccount } from "std/solana/token";
-import { associatedMatches } from "std/solana/typed";
-import { SeedSlice, createAddressWithBump, createAt, findAt, ownProgram, tableAddress } from "std/solana/seed";
+import { Account, ProgramError } from "geass/solana";
+import { Mint, TokenAccount } from "geass/solana/token";
+import { associatedMatches } from "geass/solana/typed";
+import { SeedSlice, createAddressWithBump, createAt, findAt, ownProgram, tableAddress } from "geass/solana/seed";
 
 extern function msSolAccountTable(): uint64;
 extern function msSolAccountAt(index: uint64): uint64;

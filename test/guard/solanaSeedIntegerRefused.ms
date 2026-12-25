@@ -13,7 +13,7 @@ import {
 	programAddress,
 	programAddressOf,
 	pubkeyOf,
-} from "std/solana";
+} from "geass/solana";
 
 struct Pair {
 	left: uint64;

@@ -4,7 +4,7 @@
 // GUARD-CHECK-FAIL solanaIdlTypeNamesRefused.ms:16:
 // GUARD-CHECK-FAIL solanaIdlTypeNamesRefused.ms:17:
 // GUARD-CHECK-FAIL solanaIdlTypeNamesRefused.ms:18:
-import { anchorIdl } from "std/solana/idl";
+import { anchorIdl } from "geass/solana/idl";
 struct Pubkey { value: uint64; }
 struct Bytes { value: uint64; }
 struct KeyScalar { value: Pubkey; }

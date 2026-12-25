@@ -1,13 +1,13 @@
-// The account table, instruction data and result accessors of an `--os=solana` program are std
-// functions (`std/solana/kernel.cms`), each a `static inline` copy in the module that calls it, and they
+// The account table, instruction data and result accessors of an `--os=solana` program are SDK
+// functions (`geass/solana/kernel.cms`), each a `static inline` copy in the module that calls it, and they
 // read the program context through the C struct `msSolanaContext`, so the C compiler forwards the entry's
 // stores to them. A table slot read as zero is declared impossible with `__builtin_unreachable`, as the
 // pre-port header did: the `unreachable` statement is a raise, a call on every account read.
 //
-// WHY A SUBPROCESS: the observable is the C the compiler emits for a std module, which a program's own
-// tests cannot reach. The compiler under test is $MSC, else `./msc`.
+// WHY A SUBPROCESS: the observable is the C the compiler emits for an SDK module, which a program's own
+// tests cannot reach. The compiler under test is $MSC, else `msc`.
 //
-// RED MEANS: the accessors are no longer a std `static inline` function (the header defines them again
+// RED MEANS: the accessors are no longer an SDK `static inline` function (the header defines them again
 // or they went out of line), they reach the context by an integer address and a cast, or the
 // zero-slot hint is a raise.
 // GREEN POST-FIX: GUARD-OK.
@@ -16,7 +16,7 @@ import { writeFile, ensureDir, removeAll, exists, readFile, readDir } from "std/
 
 const root = cwd();
 const mscEnv = env.get("MSC");
-const msc = mscEnv != "" ? mscEnv : `${root}/msc`;
+const msc = mscEnv != "" ? mscEnv : "msc";
 const dir = `${root}/out/guardSolanaContextAccessors`;
 
 let failed = 0;
@@ -28,7 +28,7 @@ function report(msg: string): void {
 
 removeAll(dir);
 ensureDir(dir);
-writeFile(`${dir}/prog.ms`, "import { account, logU64 } from \"std/solana\";\nfunction main(): void { const first = account(0); if (first.ok) { logU64(1); } }\nmain();\n");
+writeFile(`${dir}/prog.ms`, "import { account, logU64 } from \"geass/solana\";\nfunction main(): void { const first = account(0); if (first.ok) { logU64(1); } }\nmain();\n");
 
 const built = execFileResult(msc, ["build", "prog.ms", "--os=solana", "--release", "--emit=c"], dir);
 if (built.exitCode != 0) {
@@ -43,17 +43,18 @@ function accessor(): string {
 		if (!name.endsWith(".c")) continue;
 		const text = readFile(`${folder}/${name}`);
 		if (!text.ok) continue;
-		const head = text.value.indexOf("static inline uint64_t msSolAccountAt__SstdZsolanaZkernelOcms_u0(uint64_t index_p0) {\n");
-		if (head < 0) continue;
-		const open = head;
-		const close = text.value.indexOf("\n}\n", open);
-		if (close > open) return text.value.slice(open, close);
+		let open = text.value.indexOf("static inline uint64_t msSolAccountAt__");
+		while (open >= 0) {
+			const lineEnd = text.value.indexOf("\n", open);
+			if (text.value.slice(open, lineEnd).endsWith(") {")) return text.value.slice(open, text.value.indexOf("\n}\n", open));
+			open = text.value.indexOf("static inline uint64_t msSolAccountAt__", lineEnd);
+		}
 	}
 	return "";
 }
 
 const body = accessor();
-if (body == "") report("no std function msSolAccountAt is emitted as a static inline in a module");
+if (body == "") report("no SDK function msSolAccountAt is emitted as a static inline in a module");
 else {
 	if (!body.contains("msSolContext()")) report("msSolAccountAt does not take the context from msSolContext()");
 	if (!body.contains(".accountTable)[")) report("msSolAccountAt does not read the table through the context struct");

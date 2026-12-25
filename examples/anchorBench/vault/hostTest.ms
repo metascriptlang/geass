@@ -1,6 +1,6 @@
-import { entry } from "#/examples/anchorBench/vault/program";
-import { ProgramError, Pubkey, SYSTEM_PROGRAM_ID, findProgramAddressOf, instructionDiscriminator, leBytes } from "std/solana";
-import { HostAccount, invocations, run } from "std/solana/host";
+import { entry } from "./program";
+import { ProgramError, Pubkey, SYSTEM_PROGRAM_ID, findProgramAddressOf, instructionDiscriminator, leBytes } from "geass/solana";
+import { HostAccount, invocations, run } from "geass/solana/host";
 
 function vaultProgram(): Pubkey {
 	let key = Pubkey.zero();

@@ -9,7 +9,7 @@ import {
 	findProgramAddress,
 	instructionData,
 	signed,
-} from "std/solana";
+} from "geass/solana";
 import {
 	CrankAccounts,
 	CrankSchedule,
@@ -18,7 +18,7 @@ import {
 	createCrank,
 	crankSpent,
 	legacyCrankAddress,
-} from "std/solana/hydra";
+} from "geass/solana/hydra";
 
 function held(): Result<CrankAccounts, ProgramError> {
 	const accounts: CrankAccounts = {

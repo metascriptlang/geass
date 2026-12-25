@@ -1,6 +1,6 @@
 // GUARD-CHECK-FAIL byte(s) of C padding before field 'xp'
-import { Mutable, Signer } from "std/solana";
-import { anchorIdl } from "std/solana/idl";
+import { Mutable, Signer } from "geass/solana";
+import { anchorIdl } from "geass/solana/idl";
 
 enum PetOp {
 	Feed,

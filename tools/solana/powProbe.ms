@@ -1,4 +1,4 @@
-import { instructionData, logU64 } from "std/solana";
+import { instructionData, logU64 } from "geass/solana";
 
 const TWO_POW_52: float64 = 4503599627370496.0;
 

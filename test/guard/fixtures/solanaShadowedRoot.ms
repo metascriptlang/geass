@@ -1,4 +1,4 @@
-import { Pubkey, Signer, Writable, address } from "std/solana";
+import { Pubkey, Signer, Writable, address } from "geass/solana";
 
 export struct PinnedEarly { @address(Pubkey.zero()) authority: Signer; target: Writable; }
 export struct PinnedLate { @address(Pubkey.zero()) authority: Signer; target: Writable; }

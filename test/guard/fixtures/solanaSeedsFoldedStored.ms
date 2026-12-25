@@ -9,7 +9,7 @@ import {
 	failWith,
 	instruction,
 	seeds,
-} from "std/solana";
+} from "geass/solana";
 
 export enum CounterOp {
 	Bump,
@@ -52,8 +52,8 @@ when (!testBuild) {
 }
 
 when (testBuild) {
-	import { Pubkey, SYSTEM_PROGRAM_ID, declaredProgramId, findProgramAddressOf, instructionDiscriminator } from "std/solana";
-	import { HostAccount, run } from "std/solana/host";
+	import { Pubkey, SYSTEM_PROGRAM_ID, declaredProgramId, findProgramAddressOf, instructionDiscriminator } from "geass/solana";
+	import { HostAccount, run } from "geass/solana/host";
 	import { sha256 } from "std/crypto/sha256";
 	import { isEdwardsPoint } from "std/crypto/ed25519/point";
 

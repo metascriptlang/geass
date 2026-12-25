@@ -9,8 +9,8 @@ import {
 	signed,
 	signedPda,
 	signerAccount,
-} from "std/solana";
-import { commit, commitAndUndelegate } from "std/solana/magicblock";
+} from "geass/solana";
+import { commit, commitAndUndelegate } from "geass/solana/magicblock";
 
 function committed(): Result<Account[3], ProgramError> {
 	const accounts: Account[3] = [try account(3), try account(4), try account(5)];

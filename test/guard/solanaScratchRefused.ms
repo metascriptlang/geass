@@ -6,7 +6,7 @@
 // scratch<T> places T on the program heap, which nothing frees and no destructor reaches, so a T that owns
 // a string, an array or a class instance would leak or alias it.
 // RED MEANS: scratch accepts a type that owns managed memory.
-import { ProgramError, failWith, scratch } from "std/solana";
+import { ProgramError, failWith, scratch } from "geass/solana";
 
 struct Named { name: string; hp: uint32; }
 struct Listed { rolls: uint8[]; }

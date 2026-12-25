@@ -23,7 +23,7 @@
 // declared with, and dropped the @address, @seeds, @hasOne or @constraint its real base declares.
 struct PinnedEarly { authority: Signer; }
 
-import { ProgramError, Pubkey, Signer, Writable, accounts, address, failWith } from "std/solana";
+import { ProgramError, Pubkey, Signer, Writable, accounts, address, failWith } from "geass/solana";
 import { FarBase } from "./fixtures/solanaFarBase";
 import {
 	Borrowed, Decoy as PinnedNamed, EarlyChild, LateChild, NamedChild, OpenChild, PinnedLeaf, PinnedMiddle,

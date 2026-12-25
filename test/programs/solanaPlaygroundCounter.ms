@@ -1,6 +1,5 @@
 // @stdout: ✓ alice increments again: ok
 // @stdout: ✗ mallory increments alice's counter: refused by the program, error 6000
-// @skip-raiser: std/solana has memory and kernel modules for C and JS only
 // note: the geass playground's counter program; the Solana program and its host simulator print the same lines on C and JS. Its enums drop `export`: a JS bundle exports no enum.
 
 // A counter stored in a program-derived account.
@@ -11,8 +10,8 @@ import {
 	Discriminator, Mutable, Program, ProgramError, Pubkey, Signer, System, SYSTEM_PROGRAM_ID,
 	Writable, WritableSigner, accountDiscriminator, accounts, bump, createPda, failWith,
 	findProgramAddressOf, instruction, instructionDiscriminator, seeds,
-} from "std/solana";
-import { HostAccount, run } from "std/solana/host";
+} from "geass/solana";
+import { HostAccount, run } from "geass/solana/host";
 
 enum CounterOp { Init, Increment }
 

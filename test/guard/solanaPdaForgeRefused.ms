@@ -17,12 +17,12 @@
 // GUARD-CHECK-FAIL 's' may be read before it is assigned: type 'Signer' has a private field
 // GUARD-CHECK-FAIL 2 of 2 slots are left without a value
 // A Pda<T> comes only from pda, pdaWithBump and createPda<T>, which check the account's address
-// against the seeds: outside std/solana a literal, `as`, `{}`, an unassigned local and a short
+// against the seeds: outside geass/solana a literal, `as`, `{}`, an unassigned local and a short
 // array build none (nor a Signer from an unassigned local), and the bump and the account
 // of one that was verified are read through foundBump() and asMutable(), never written.
 // RED MEANS: a program pairs any Mutable<T> with any bump as a Pda<T>, or changes the bump of a
 // verified one, and code that takes a Pda<T> signs or stores a bump nothing derived.
-import { Discriminator, Mutable, Pda, ProgramError, Signer, accountDiscriminator, failWith, mutable, pda } from "std/solana";
+import { Discriminator, Mutable, Pda, ProgramError, Signer, accountDiscriminator, failWith, mutable, pda } from "geass/solana";
 
 export struct Pet {
 	hearts: uint64;

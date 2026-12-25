@@ -1,6 +1,6 @@
 // GUARD-OS solana
 // GUARD-CHECK-FAIL must be the last field
-import { Bytes, ProgramError, args, failWith } from "std/solana";
+import { Bytes, ProgramError, args, failWith } from "geass/solana";
 
 struct UploadArgs {
 	chunk: Bytes;

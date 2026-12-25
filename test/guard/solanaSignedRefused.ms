@@ -16,7 +16,7 @@
 // A signed call names its callee when the callee has no `signers` parameter, takes its
 // seeds as a list written at the call, and refuses what a signer table cannot hold.
 // RED MEANS: signed accepted a call that cannot sign, or a seed list that is not a list of seeds.
-import { Pubkey, ProgramError, account, failWith, logU64, signed, transfer } from "std/solana";
+import { Pubkey, ProgramError, account, failWith, logU64, signed, transfer } from "geass/solana";
 
 function main(): void {
 	const first = account(0);

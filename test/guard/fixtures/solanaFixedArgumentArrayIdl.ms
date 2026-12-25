@@ -1,4 +1,4 @@
-import { anchorIdl } from "std/solana/idl";
+import { anchorIdl } from "geass/solana/idl";
 import { FixedArrayAccounts, FixedArrayInput, FixedArrayOp, ScalarArrayInput } from "./solanaFixedArgumentArrayTypes";
 
 console.log(anchorIdl<FixedArrayOp>({

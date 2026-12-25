@@ -6,7 +6,7 @@
 // declaration. A base whose declaration it cannot read is refused: one with type arguments, and
 // one declared in another module that is not imported where accounts<T>() is called.
 // RED MEANS: accounts<T>() built a struct whose inherited Signer no verifier checked.
-import { ProgramError, Signer, Writable, accounts, failWith } from "std/solana";
+import { ProgramError, Signer, Writable, accounts, failWith } from "geass/solana";
 import { FarDerived } from "./fixtures/solanaFarBase";
 
 export struct Gate<T> { authority: T; }

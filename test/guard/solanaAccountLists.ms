@@ -10,9 +10,9 @@ import {
 	programId,
 	putBytes,
 	signerAccount,
-} from "std/solana";
-import { scheduleTask } from "std/solana/magicblock";
-import { RandomnessRequest, requestRandomness } from "std/solana/vrf";
+} from "geass/solana";
+import { scheduleTask } from "geass/solana/magicblock";
+import { RandomnessRequest, requestRandomness } from "geass/solana/vrf";
 
 function key(word: uint64): Pubkey {
 	let made = Pubkey.zero();

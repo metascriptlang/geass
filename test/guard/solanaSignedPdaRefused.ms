@@ -10,7 +10,7 @@
 // signedPda finds the bump of one PDA for the call that signs with it: the call must take signers,
 // and the seeds are one list written at the call without the bump.
 // RED MEANS: signedPda accepted a call that cannot sign, or seeds the found bump cannot be appended to.
-import { ProgramError, account, failWith, logU64, signedPda, transfer } from "std/solana";
+import { ProgramError, account, failWith, logU64, signedPda, transfer } from "geass/solana";
 
 function main(): void {
 	const first = account(0);

@@ -4,7 +4,7 @@
 // An event is serialized in a stack buffer of 1024 bytes, so one that does not fit is refused where
 // it is written, with its size, instead of overrunning the buffer or taking the heap.
 // RED MEANS: emit accepted an event the buffer cannot hold, or lost the error that names it.
-import { Pubkey, emit, programId } from "std/solana";
+import { Pubkey, emit, programId } from "geass/solana";
 
 struct Crowd {
 	key0: Pubkey;

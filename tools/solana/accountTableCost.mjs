@@ -414,9 +414,9 @@ function programSource(shapes, datas, extra = "") {
 	tokenAuthority,
 	tokenMint,
 	word,
-} from "std/solana";
-import { Mint, TokenAccount } from "std/solana/token";
-${form === "table" ? 'import { bytesAddress } from "std/solana/seed";\nimport { failed, verifiedAccounts, verifiedConstraints } from "./accountTableProto";\n' : ""}`;
+} from "geass/solana";
+import { Mint, TokenAccount } from "geass/solana/token";
+${form === "table" ? 'import { bytesAddress } from "geass/solana/seed";\nimport { failed, verifiedAccounts, verifiedConstraints } from "./accountTableProto";\n' : ""}`;
 	const body = shapes.map((s) => `${structSource(s)}${handlerSource(s, datas)}`).join("\n");
 	const dispatch = shapes.map((s) => `\tif (op == ${s.op}) { result = ${s.handler}(); }`).join("\n");
 	return `${imports}
@@ -883,7 +883,7 @@ async function escrow() {
 			void call;
 			source = source.replace(original, `${parts.body}\tconst x = $accounts;\n`);
 		}
-		const imports = 'import { bytesAddress } from "std/solana/seed";\nimport { failed, verifiedAccounts, verifiedConstraints } from "./accountTableProto";\nimport { word } from "std/solana";\n';
+		const imports = 'import { bytesAddress } from "geass/solana/seed";\nimport { failed, verifiedAccounts, verifiedConstraints } from "./accountTableProto";\nimport { word } from "geass/solana";\n';
 		source = source.replace('import { Escrow, EscrowError', `${imports}function raise(error: ProgramError): Result<void, ProgramError> {\n\treturn Result.err(error);\n}\n\n${consts}import { Escrow, EscrowError`);
 		copyFileSync(join(HERE, "accountTableProto.cms"), join(dir, "accountTableProto.cms"));
 	}

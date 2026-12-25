@@ -16,7 +16,7 @@ import {
 	failWith,
 	hasOne,
 	instruction,
-} from "std/solana";
+} from "geass/solana";
 
 export enum PropOp {
 	Update,

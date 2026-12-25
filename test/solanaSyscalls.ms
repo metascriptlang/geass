@@ -1,5 +1,5 @@
-// The Solana syscalls a program calls are std/solana/syscalls.cms, which reaches each by its murmur hash,
-// not wrappers in runtime/solana/solana.h: the program's C carries the hash addresses and the header none.
+// The Solana syscalls a program calls are geass/solana/syscalls.cms, which reaches each by its murmur hash:
+// the program's C carries the hash addresses.
 
 import { execFileResult, cwd, env } from "std/process";
 import { ensureDir, removeAll, readFile, readDir } from "std/fs";
@@ -7,8 +7,8 @@ import { ensureDir, removeAll, readFile, readDir } from "std/fs";
 function programC(mode: string): string {
 	const root = cwd();
 	const mscEnv = env.get("MSC");
-	const msc = mscEnv != "" ? mscEnv : `${root}/msc`;
-	const at = `${root}/out/solanaSyscallsAreStd${mode == "" ? "Debug" : "Release"}`;
+	const msc = mscEnv != "" ? mscEnv : "msc";
+	const at = `${root}/out/solanaSyscalls${mode == "" ? "Debug" : "Release"}`;
 	removeAll(at);
 	ensureDir(at);
 	const args = ["build", `${root}/examples/escrow/program.ms`, "--os=solana", "--emit=c", "--output=p"];
@@ -39,17 +39,10 @@ function syscallProblem(c: string): string {
 	return "";
 }
 
-test "solanaSyscallsAreStd: a program built --release reaches the syscalls through std" {
+test "solanaSyscalls: a program built --release reaches the syscalls through the SDK" {
 	assert syscallProblem(programC("--release")) == "";
 }
 
-test "solanaSyscallsAreStd: a program built with the default mode reaches the syscalls through std" {
+test "solanaSyscalls: a program built with the default mode reaches the syscalls through the SDK" {
 	assert syscallProblem(programC("")) == "";
-}
-
-test "solanaSyscallsAreStd: the header holds no syscall wrapper" {
-	const header = readFile(`${cwd()}/runtime/solana/solana.h`);
-	assert header.ok;
-	const text = header.ok ? header.value : "";
-	for (const gone of ["0x717cc4a3", "0x11f49d86", "0xa22b9c85", "msSolCopy", "msSolSha256", "msSolInvokeSigned", "msSolLog", "msSolGetRent"]) assert !text.contains(gone), `runtime/solana/solana.h still holds ${gone}`;
 }

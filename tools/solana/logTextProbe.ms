@@ -1,4 +1,4 @@
-import { instructionData, logText, logU64, logPubkey, logData, programId } from "std/solana";
+import { instructionData, logText, logU64, logPubkey, logData, programId } from "geass/solana";
 
 function main(): void {
 	const d = instructionData();

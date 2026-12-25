@@ -1,6 +1,5 @@
-// The CPI and seed-walk frames of a Solana program are std/solana/kernel.cms and simulatorSeeds.ms, not
-// runtime/solana/solana.h: the program's C defines them and calls them by their std names, and the header
-// holds none of them.
+// The CPI and seed-walk frames of a Solana program are geass/solana/kernel.cms and simulatorSeeds.ms: the
+// program's C defines them and calls them by their names.
 
 import { execFileResult, cwd, env } from "std/process";
 import { writeFile, ensureDir, removeAll, readFile, readDir } from "std/fs";
@@ -8,8 +7,8 @@ import { writeFile, ensureDir, removeAll, readFile, readDir } from "std/fs";
 function programC(mode: string): string {
 	const root = cwd();
 	const mscEnv = env.get("MSC");
-	const msc = mscEnv != "" ? mscEnv : `${root}/msc`;
-	const at = `${root}/out/solanaFramesAreStd${mode == "" ? "Debug" : "Release"}`;
+	const msc = mscEnv != "" ? mscEnv : "msc";
+	const at = `${root}/out/solanaFrames${mode == "" ? "Debug" : "Release"}`;
 	removeAll(at);
 	ensureDir(at);
 	const args = ["build", `${root}/examples/escrow/program.ms`, "--os=solana", "--emit=c", "--output=p"];
@@ -33,7 +32,7 @@ function count(text: string, part: string): int32 {
 
 function framesProblem(c: string): string {
 	if (c.startsWith("error:")) return c;
-	if (!c.contains("msSolInvokeMetas__SstdZsolanaZkernelOcms") || !c.contains("findCanonicalStaged__SstdZsolanaZsimulatorU53eedsOms")) return "the program's C does not define the std frames";
+	if (!c.contains("msSolInvokeMetas__") || !c.contains("findCanonicalStaged__")) return "the program's C does not define the SDK's frames";
 	for (const gone of ["msSolInvokeMetas(", "msSolFindCanonicalStaged(", "msSolHashIsStaged(", "msSolSeedStageInPlace(", "msSolDeriveAddress(", "msSolFindAddress("]) {
 		if (count(c, ` ${gone}`) + count(c, `(${gone}`) != 0) return `the program still calls the header's ${gone}`;
 	}
@@ -41,17 +40,10 @@ function framesProblem(c: string): string {
 	return "";
 }
 
-test "solanaFramesAreStd: a program built --release calls the std frames" {
+test "solanaFrames: a program built --release calls the SDK's frames" {
 	assert framesProblem(programC("--release")) == "";
 }
 
-test "solanaFramesAreStd: a program built with the default mode calls the std frames" {
+test "solanaFrames: a program built with the default mode calls the SDK's frames" {
 	assert framesProblem(programC("")) == "";
-}
-
-test "solanaFramesAreStd: the header holds no frame shim" {
-	const header = readFile(`${cwd()}/runtime/solana/solana.h`);
-	assert header.ok;
-	const text = header.ok ? header.value : "";
-	for (const gone of ["msSolInvokeMetas", "msSolDeriveAddress", "msSolFindAddress", "msSolFindExpected", "msSolFindCanonical", "msSolSeedStageInPlace", "msSolHashIsStaged", "MS_SOL_FLAT"]) assert !text.contains(gone), `runtime/solana/solana.h still holds ${gone}`;
 }

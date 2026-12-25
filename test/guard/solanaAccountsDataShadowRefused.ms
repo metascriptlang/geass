@@ -21,7 +21,7 @@
 // not hold, or verified the account as another type than the one its proof carries.
 struct EarlyVault { limit: uint64; owner: Pubkey; }
 
-import { ProgramError, Pubkey, accounts, failWith } from "std/solana";
+import { ProgramError, Pubkey, accounts, failWith } from "geass/solana";
 import {
 	EarlyTake, Feed, HeldTake, HolderBase, HolderChild, LateTake, PlainTake, ThinTake, TwinTake, TwinVault as RealTwin,
 } from "./fixtures/solanaShadowedData";

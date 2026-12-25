@@ -15,9 +15,9 @@ import {
 	bump,
 	leBytes,
 	seeds,
-} from "std/solana";
-import { CLOCK_ID } from "std/solana/pubkey";
-import { anchorIdl } from "std/solana/idl";
+} from "geass/solana";
+import { CLOCK_ID } from "geass/solana/pubkey";
+import { anchorIdl } from "geass/solana/idl";
 
 enum VaultOp { Make, Take, Odd }
 

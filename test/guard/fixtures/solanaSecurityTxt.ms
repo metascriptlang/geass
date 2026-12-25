@@ -1,4 +1,4 @@
-import { accounts, logU64, securityTxt, Writable } from "std/solana";
+import { accounts, logU64, securityTxt, Writable } from "geass/solana";
 
 securityTxt({
 	policy: "say \"hi\"\\ done\nline two é1 ✓ ??/ \n7",

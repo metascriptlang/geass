@@ -20,8 +20,8 @@ import {
 	scratch,
 	setReturnData,
 	signed,
-} from "std/solana";
-import { msSolAlloc } from "std/solana/kernel";
+} from "geass/solana";
+import { msSolAlloc } from "geass/solana/kernel";
 
 
 function seedsLoop(count: uint64): Result<uint64, ProgramError> {

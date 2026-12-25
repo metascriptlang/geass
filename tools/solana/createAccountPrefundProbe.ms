@@ -1,4 +1,4 @@
-import { ProgramError, account, createAccount, failWith, minimumBalance, programId } from "std/solana";
+import { ProgramError, account, createAccount, failWith, minimumBalance, programId } from "geass/solana";
 
 function dispatch(): Result<uint64, ProgramError> {
 	const payer = try account(0);

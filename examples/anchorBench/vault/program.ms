@@ -13,7 +13,7 @@ import {
 	instruction,
 	seeds,
 	transfer,
-} from "std/solana";
+} from "geass/solana";
 
 export enum VaultOp {
 	Deposit,

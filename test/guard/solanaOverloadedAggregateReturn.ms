@@ -3,7 +3,7 @@
 // operand: scheduleTask in both overloads, requestRandomness with a callback list and with one
 // account (signed or not), commit and commitAndUndelegate.
 // RED MEANS: a call to an overload after the first got the first overload's prototype (clang: too
-// many arguments, or an incompatible account argument), so std/solana cannot keep these overloaded.
+// many arguments, or an incompatible account argument), so geass/solana cannot keep these overloaded.
 import {
 	AccountMeta,
 	InstructionAccount,
@@ -14,9 +14,9 @@ import {
 	programId,
 	signed,
 	signerAccount,
-} from "std/solana";
-import { commit, commitAndUndelegate, scheduleTask } from "std/solana/magicblock";
-import { RandomnessRequest, requestRandomness } from "std/solana/vrf";
+} from "geass/solana";
+import { commit, commitAndUndelegate, scheduleTask } from "geass/solana/magicblock";
+import { RandomnessRequest, requestRandomness } from "geass/solana/vrf";
 
 function request(): Result<RandomnessRequest, ProgramError> {
 	return Result.ok({

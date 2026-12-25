@@ -1,7 +1,7 @@
-import { ProgramError, account, failWith, instructionData } from "std/solana";
-import { DelegationAccounts, DelegationConfig } from "std/solana/magicblock";
-import { delegateAt } from "std/solana/delegation";
-import { SeedSlice, seedBytes, seedText } from "std/solana/seed";
+import { ProgramError, account, failWith, instructionData } from "geass/solana";
+import { DelegationAccounts, DelegationConfig } from "geass/solana/magicblock";
+import { delegateAt } from "geass/solana/delegation";
+import { SeedSlice, seedBytes, seedText } from "geass/solana/seed";
 
 // data[0]: 0 signs with the pet's mint read from its own data, 1 with a copy in a local; data[1]: the bump.
 function step(): Result<uint64, ProgramError> {

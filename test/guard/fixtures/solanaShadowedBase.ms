@@ -1,4 +1,4 @@
-import { Discriminator, Pubkey, Signer, Writable, accountDiscriminator, address } from "std/solana";
+import { Discriminator, Pubkey, Signer, Writable, accountDiscriminator, address } from "geass/solana";
 import { FarBase } from "./solanaFarBase";
 
 export struct PinnedEarly { @address(Pubkey.zero()) authority: Signer; }
