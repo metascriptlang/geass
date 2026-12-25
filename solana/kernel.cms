@@ -1,0 +1,188 @@
+@intDefine const MS_SOL_MAX_ACCOUNTS: int32 = 255;
+
+@include("runtime/solana/solana.h");
+import "./hostMemory";
+
+import { fillInvokeFrames } from "./simulatorMetas";
+import { msSolWordsAddress } from "./memory";
+export {
+	deriveAddress as msSolDeriveAddress,
+	findAddress as msSolFindAddress,
+	findCanonicalAddress as msSolFindCanonicalAddress,
+	findCanonicalStaged as msSolFindCanonicalStaged,
+	findExpectedAddress as msSolFindExpectedAddress,
+	findExpectedStaged as msSolFindExpectedStaged,
+	hashIsStaged as msSolHashIsStaged,
+	seedStageInPlace as msSolSeedStageInPlace,
+} from "./simulatorSeeds";
+
+when (solana) {
+	import { msSolInvokeSigned } from "./syscalls";
+} else {
+	extern function msSolInvokeSigned(instruction: uint64, infos: uint64, count: uint64, signers: uint64, signerCount: uint64): uint64 from "msSolHostInvokeSigned";
+}
+
+function invokeSyscall(instruction: uint64, infos: uint64, count: uint64, signers: uint64, signerCount: uint64): uint64 {
+	return msSolInvokeSigned(instruction, infos, count, signers, signerCount);
+}
+
+@noinline export function msSolInvokeMetas(
+	program: uint64,
+	metas: uint64,
+	count: uint64,
+	data: uint64,
+	length: uint64,
+	signers: uint64,
+	signerCount: uint64,
+): uint64 {
+	@noInit let infoWords: uint64[448];
+	@noInit let headerWords: uint64[5];
+	const infos = msSolWordsAddress(infoWords);
+	const header = msSolWordsAddress(headerWords);
+	if (!fillInvokeFrames(infos, header, program, metas, count, data, length)) { return 0xffffffffffffffff; }
+	return invokeSyscall(header, infos, count, signers, signerCount);
+}
+
+when (solana) {
+	import { instructionDataOf, parseAccounts } from "./simulatorContext";
+
+	@emit("#ifdef MS_SOL_MAX_ACCOUNTS\n#error \"the account table is sized by -d:MS_SOL_MAX_ACCOUNTS=<n>: use it instead of --passC=-DMS_SOL_MAX_ACCOUNTS\"\n#endif");
+	when (MS_SOL_MAX_ACCOUNTS < 1 || MS_SOL_MAX_ACCOUNTS > 255) {
+		@emit("#error \"MS_SOL_MAX_ACCOUNTS is 1 to 255: the runtime numbers an instruction's accounts with one byte\"");
+	}
+
+	@codegenDecl("$# $#$#")
+	extern function MsMain(): void;
+
+	@exportName("entrypoint")
+	function entrypoint(input: uint64, instructionData: uint64): uint64 {
+		@noInit let accounts: uint64[MS_SOL_MAX_ACCOUNTS];
+		const table = msSolWordsAddress(accounts);
+		const data = instructionData == 0 ? instructionDataOf(input) : instructionData;
+		const context = msSolContext();
+		context.accountCount = parseAccounts(input, table, MS_SOL_MAX_ACCOUNTS as uint64);
+		context.accountTable = table;
+		context.instructionData = data;
+		MsMain();
+		return context.result;
+	}
+}
+
+when (!solana) {
+	import "./simulatorCrypto";
+	import "./simulatorHost";
+	import "./simulatorInvoke";
+	import "./simulatorLog";
+	import "./simulatorPrograms";
+	import "./simulatorToken";
+}
+
+export { msSolHostFaultCodeOf } from "./memory";
+export extern function msSolHostInput(size: uint64): uint64;
+export extern function msSolHostEnter(input: uint64): void;
+export extern function msSolHostLeave(): void;
+export extern function msSolHostResult(): uint64;
+export extern function msSolHostFaultMessage(): string;
+export extern function msSolHostLogTotal(): uint64;
+export extern function msSolHostLogAt(index: uint64): string;
+export extern function msSolHostInvocationTotal(): uint64;
+export extern function msSolHostInvocationAt(index: uint64): uint64;
+export extern function msSolHostRentReadTotal(): uint64;
+export extern function msSolHostSetClock(
+	slot: uint64,
+	epochStart: uint64,
+	epoch: uint64,
+	leaderEpoch: uint64,
+	unixTime: uint64,
+): void;
+export extern function msSolHostSetSysvarStatus(status: uint64): void;
+extern function assumeNonZero(): void from "__builtin_unreachable";
+
+import { msSolContext } from "./memory";
+
+@inline export function msSolAccountCount(): uint64 {
+	return msSolContext().accountCount;
+}
+
+@inline export function msSolAccountAt(index: uint64): uint64 {
+	const context = msSolContext();
+	if (index >= context.accountCount) { return 0; }
+	const address = (context.accountTable as Ptr<uint64>)[index];
+	if (address == 0) { assumeNonZero(); }
+	return address;
+}
+
+@inline export function msSolAccountSlot(index: uint64): uint64 {
+	return (msSolContext().accountTable as Ptr<uint64>)[index];
+}
+
+@inline export function msSolInstructionData(): uint64 {
+	return msSolContext().instructionData;
+}
+
+@inline export function msSolInstructionDataLength(): uint64 {
+	return ((msSolContext().instructionData - 8) as Ptr<uint64>)[0];
+}
+
+@inline export function msSolSetResult(code: uint64): void {
+	msSolContext().result = code;
+}
+
+@inline export function msSolResult(): uint64 {
+	return msSolContext().result;
+}
+
+when (solana) {
+	extern const MS_SOLANA_ARENA_SIZE: uint64;
+	extern function msArenaAlloc(size: uint64): Ptr<void>;
+
+	@inline export function msSolScratch(size: uint64): uint64 {
+		if (size > MS_SOLANA_ARENA_SIZE - msSolContext().arenaUsed) { return 0; }
+		return msArenaAlloc(size) as uint64;
+	}
+
+	import { msSolGetRent } from "./syscalls";
+	export {
+		msSolCreateProgramAddress,
+		msSolCurveValidatePoint,
+		msSolGetClock,
+		msSolGetReturnData,
+		msSolLog,
+		msSolLog64,
+		msSolLogComputeUnits,
+		msSolLogData,
+		msSolLogPubkey,
+		msSolRemainingComputeUnits,
+		msSolSetReturnData,
+		msSolTryFindProgramAddress,
+	} from "./syscalls";
+}
+
+when (!solana) {
+	import { msSolHostAlloc } from "./simulatorHost";
+	export { msSolHostRemainingComputeUnits as msSolRemainingComputeUnits, msSolHostScratch as msSolScratch } from "./simulatorHost";
+	import { msSolSpanAddress } from "./memory";
+	import { getRent as msSolGetRent, setReturnData } from "./simulatorLog";
+	export { getClock as msSolGetClock, getReturnData as msSolGetReturnData, log as msSolLog, log64 as msSolLog64, logComputeUnits as msSolLogComputeUnits, logData as msSolLogData, logPubkey as msSolLogPubkey } from "./simulatorLog";
+	export { msSolHostCreateProgramAddress as msSolCreateProgramAddress, msSolHostCurveValidatePoint as msSolCurveValidatePoint, msSolHostTryFindProgramAddress as msSolTryFindProgramAddress } from "./simulatorCrypto";
+
+	export function msSolSetReturnData(data: Readonly<Span<uint8>>): void {
+		const length = data.length as uint64;
+		setReturnData(length == 0 ? 0 : msSolSpanAddress(data), length);
+	}
+}
+
+@inline export function msSolAlloc(size: uint64): uint64 {
+	when (solana) {
+		return msArenaAlloc(size) as uint64;
+	} else {
+		return msSolHostAlloc(size);
+	}
+}
+
+@inline export function msSolRentAddress(): uint64 {
+	const context = msSolContext();
+	const rent = (context.rent as Span<uint64>) as Ptr<void>;
+	if (context.rent[0] == 0 && msSolGetRent(rent as uint64) != 0) { return 0; }
+	return rent as uint64;
+}
