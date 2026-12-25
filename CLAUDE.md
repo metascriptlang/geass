@@ -13,3 +13,7 @@ SDKs refuse and must build) and `svm` (programs replayed on LiteSVM). `msc build
 
 `guard` and `svm` need the SBF toolchain (`cargo-build-sbf --install-only`, found in `~/.cache/solana`)
 and Node 22 or later. Without the toolchain they fail; nothing is skipped.
+
+Builds and tests run through `build.ms` only, never a shell or Python script: `landing/build.ms` builds the
+site and runs its tests, `mech3d/build.ms` builds the 3D view. A file that holds tests and that no test node
+runs turns `test` red.
