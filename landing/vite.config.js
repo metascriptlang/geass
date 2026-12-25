@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
-import metascript from "vite-plugin-metascript";
+import metascript from "metascript-bundler-plugin/vite";
 import { relay } from "./relay.js";
 
 export const codeBlockAlias = {
