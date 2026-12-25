@@ -38,7 +38,7 @@ when (!testBuild) {
 const IMPORT_CODE = "import {
   Program, ProgramError, System, Writable, WritableSigner,
   accounts, args, bump, failWith, instruction, seeds, transfer,
-} from \"std/solana\";";
+} from \"geass/solana\";";
 const ACCOUNTS_CODE = "export struct SessionAccounts {
   signer: Signer;
   pet: Mutable<PetAccount>;
@@ -111,7 +111,7 @@ const SIGNED_CODE = "const _released = try signed(
   transferTokens(x.vault, x.takerAtaA, x.mintA, escrowAccount, held),
   [\"escrow\", escrow.maker, leBytes(escrow.seed), [escrow.bump]],
 );";
-const TOKEN_CODE = "import { Mint, TokenAccount, closeTokenAccount, transferTokens } from \"std/solana/token\";
+const TOKEN_CODE = "import { Mint, TokenAccount, closeTokenAccount, transferTokens } from \"geass/solana/token\";
 
 const _paid = try transferTokens(x.takerAtaB, x.makerAtaB, x.mintB, x.taker.asAccount(), receive);
 const held = (try x.vault.read()).amount;";
@@ -138,7 +138,7 @@ export function ProgramStructure(): NeonNode {
 		<Sample code={ID_CODE} />
 		<P>
 			The samples on these pages are parts of programs. Every name in them comes from{" "}
-			<M t="std/solana" /> unless the sample imports it from somewhere else, and you
+			<M t="geass/solana" /> unless the sample imports it from somewhere else, and you
 			import each one you use, decorators included. The vault this page builds starts
 			with:
 		</P>
@@ -280,9 +280,9 @@ export function Validation(): NeonNode {
 			" where Anchor writes #[account(...)]."} />
 		<Heading at="decorators" title="Decorators" />
 		<P>
-			A decorator is a macro of <M t="std/solana" />. Import each one you use by name,
+			A decorator is a macro of <M t="geass/solana" />. Import each one you use by name,
 			as you import <M t="accounts" />. In this sample <M t="Mint" /> and{" "}
-			<M t="TokenAccount" /> come from <M t="std/solana/token" />, and{" "}
+			<M t="TokenAccount" /> come from <M t="geass/solana/token" />, and{" "}
 			<M t="Escrow" /> is the program's own account type:
 		</P>
 		<Sample code={TAKE_CODE} />
@@ -451,7 +451,7 @@ export function Cpi(): NeonNode {
 		<Sample code={SIGNED_CODE} />
 		<Heading at="tokens" title="Token calls" />
 		<P>
-			<M t="std/solana/token" /> has the mint and token-account layouts and the typed
+			<M t="geass/solana/token" /> has the mint and token-account layouts and the typed
 			calls: <M t="transferTokens" />, <M t="closeTokenAccount" />,{" "}
 			<M t="createAssociatedFor" />.
 		</P>

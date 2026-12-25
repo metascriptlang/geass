@@ -5,17 +5,21 @@ import {
 import { Staged, Tryout } from "../ui/stage";
 
 const INIT_CODE = "$ msc init counter
-$ cd counter";
+$ cd counter
+$ msc add geass@git:github.com/metascriptlang/geass@v0.1.0";
 const KEYGEN_CODE = "$ solana-keygen new --no-bip39-passphrase -o target/deploy/counter-keypair.json
 $ solana address -k target/deploy/counter-keypair.json
 7PQcxszNYMSBRWWAxzCXHRPVnbiDLpiHMkMGs3sg8hcM";
 const CONFIG_CODE = "import { BuildConfig } from \"std/build\";
 
 const config: BuildConfig = {
-  root: \"src/index.ms\",
+  entry: \"./src/index.ms\",
   defines: {
     programId: \"7PQcxszNYMSBRWWAxzCXHRPVnbiDLpiHMkMGs3sg8hcM\",
     programKeypair: \"target/deploy/counter-keypair.json\",
+  },
+  deps: {
+    \"geass\": \"git:github.com/metascriptlang/geass@v0.1.0\",
   },
   fmt: {
     useTabs: true,
@@ -26,7 +30,7 @@ export default config;";
 const PROGRAM_CODE = "import {
   Discriminator, Mutable, Program, ProgramError, Pubkey, Signer, System, Writable, WritableSigner,
   accountDiscriminator, accounts, bump, createPda, failWith, instruction, seeds,
-} from \"std/solana\";
+} from \"geass/solana\";
 
 export struct Counter {
   authority: Pubkey;
@@ -98,7 +102,7 @@ export function entry(): void {
 when (!testBuild) {
   entry();
 }";
-const COUNTER_IDL = "import { anchorIdl } from \"std/solana/idl\";
+const COUNTER_IDL = "import { anchorIdl } from \"geass/solana/idl\";
 import { Counter, CounterError, CounterOp, CreateAccounts, IncrementAccounts } from \"./index\";
 
 console.log(anchorIdl<CounterOp>({
@@ -112,8 +116,8 @@ console.log(anchorIdl<CounterOp>({
 const TEST_CODE = "import {
   Pubkey, SYSTEM_PROGRAM_ID, declaredProgramId, decode, findProgramAddressOf,
   instructionDiscriminator,
-} from \"std/solana\";
-import { HostAccount, run } from \"std/solana/host\";
+} from \"geass/solana\";
+import { HostAccount, run } from \"geass/solana/host\";
 import { Counter, entry } from \"./index\";
 
 function wallet(id: uint8): HostAccount {
@@ -255,7 +259,8 @@ export function FirstProgram(): NeonNode {
 		<Sample code={INIT_CODE} />
 		<P>
 			<M t="msc init" /> writes <M t="build.ms" />, the project's settings, and{" "}
-			<M t="src/index.ms" />, where the program goes. A program on Solana lives at an
+			<M t="src/index.ms" />, where the program goes; <M t="msc add" /> adds Geass to its
+			dependencies. A program on Solana lives at an
 			address, and that address is the public key of a keypair you create once:
 		</P>
 		<Sample code={KEYGEN_CODE} />

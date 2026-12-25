@@ -5,7 +5,7 @@ import {
 
 const IMPORT_CODE = "import {
   DELEGATION_PROGRAM_ID, Delegated, delegated, expectAddress, pdaWithBump, programAddress,
-} from \"std/solana\";
+} from \"geass/solana\";
 import {
   DelegationAccounts,
   DelegationConfig,
@@ -17,7 +17,7 @@ import {
   isUndelegateCallback,
   onValidator,
   undelegate,
-} from \"std/solana/magicblock\";";
+} from \"geass/solana/magicblock\";";
 const DELEGATE_ACCOUNTS_CODE = "export struct DelegatePetAccounts {
   payer: WritableSigner;
   config: Owned<Config>;
@@ -110,10 +110,10 @@ const EITHER_CODE = "function claimant(holder: Account): Result<Claimant, Progra
   return Result.ok(claimantOf(record));
 }";
 
-const VRF_IMPORT_CODE = "import { instructionDiscriminator, putU64 } from \"std/solana\";
+const VRF_IMPORT_CODE = "import { instructionDiscriminator, putU64 } from \"geass/solana\";
 import {
   RandomnessRequest, VRF_PROGRAM_ID, requestRandomness, verifyVrfCallback,
-} from \"std/solana/vrf\";";
+} from \"geass/solana/vrf\";";
 const REQUEST_CODE = "let argumentBytes: uint8[8] = [];
 const _written = putU64(argumentBytes, 0, block.pendingRequest);
 const request: RandomnessRequest = {
@@ -162,12 +162,12 @@ const request = calls[calls.length - 2];
 assert request.program == VRF_PROGRAM_ID;
 assert request.signers == 2;";
 
-const CRANK_IMPORT_CODE = "import { AccountMeta, instructionDiscriminator, putU64 } from \"std/solana\";
+const CRANK_IMPORT_CODE = "import { AccountMeta, instructionDiscriminator, putU64 } from \"geass/solana\";
 import {
   CrankAccounts, CrankSchedule, HYDRA_PROGRAM_ID, cancelCrank, createCrank, crankAddress,
   crankSpent, once,
-} from \"std/solana/hydra\";
-import { MAGIC_PROGRAM_ID, MAGIC_VAULT_ID } from \"std/solana/magicblock\";";
+} from \"geass/solana/hydra\";
+import { MAGIC_PROGRAM_ID, MAGIC_VAULT_ID } from \"geass/solana/magicblock\";";
 const CRANK_CHECK_CODE = "export function checkedCrankAccounts(
   accounts: CrankAccounts,
   hydraProgram: Account,
@@ -242,7 +242,7 @@ export function Rollups(): NeonNode {
 		<P>
 			Ephemeral rollups are MagicBlock's network, not part of Solana and not part of
 			Geass. The delegation and Magic programs are MagicBlock's. What Geass ships is the
-			binding, <M t="std/solana/magicblock" />, which builds their instructions and
+			binding, <M t="geass/solana/magicblock" />, which builds their instructions and
 			checks their accounts.
 		</P>
 		<P>
@@ -371,7 +371,7 @@ export function Randomness(): NeonNode {
 			" instruction of its own."} />
 		<P>
 			The oracle, its queues and the VRF program are MagicBlock's, not Solana's and not
-			Geass's. <M t="std/solana/vrf" /> is the binding that sends the request and
+			Geass's. <M t="geass/solana/vrf" /> is the binding that sends the request and
 			proves who called back. It is tested in the host simulator only, where the
 			request is recorded and no oracle answers. The samples are parts of a game,
 			not whole programs.
@@ -438,7 +438,7 @@ export function Cranks(): NeonNode {
 		<Lede t={"A crank stores one instruction of your program. Hydra, MagicBlock's crank program," +
 			" lets anyone trigger it on the rollup once the slot you name is due."} />
 		<P>
-			<M t="std/solana/hydra" /> binds Hydra's program on a MagicBlock ephemeral
+			<M t="geass/solana/hydra" /> binds Hydra's program on a MagicBlock ephemeral
 			rollup; Hydra's base-layer program is not bound. The binding creates and cancels
 			cranks; the scheduling is Hydra's. It is tested in the host simulator only, where a
 			crank is recorded and never fires. The samples are parts of a game, not whole
@@ -490,7 +490,7 @@ export function Cranks(): NeonNode {
 		<Sample code={CRANK_TEST_CODE} />
 		<Heading at="schedule-task" title="The older scheduleTask" />
 		<P>
-			<M t="scheduleTask" /> of <M t="std/solana/magicblock" /> sends the Magic
+			<M t="scheduleTask" /> of <M t="geass/solana/magicblock" /> sends the Magic
 			program's own task instruction. Its payer must have signed the transaction, so a
 			PDA cannot pay. Use a crank.
 		</P>

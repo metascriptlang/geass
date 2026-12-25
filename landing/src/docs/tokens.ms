@@ -12,7 +12,7 @@ const IMPORT_CODE = "import {
   createAssociatedFor,
   expectAssociated,
   transferTokens,
-} from \"std/solana/token\";";
+} from \"geass/solana/token\";";
 const REFUND_CODE = "export struct RefundAccounts {
   maker: WritableSigner;
   mintA: External<Mint>;
@@ -69,7 +69,7 @@ const CLOSE_CODE = "const _vaultClosed = try signed(
 );";
 const PIN_CODE = "@constraint(mint.owner() == TOKEN_2022_PROGRAM_ID)
 mint: External<InterfaceMint>;";
-const MEMBER_CODE = "import { groupMemberPointer, tokenGroupMember } from \"std/solana/token\";
+const MEMBER_CODE = "import { groupMemberPointer, tokenGroupMember } from \"geass/solana/token\";
 
 const mintAccount = x.mint.asAccount();
 const pointer = mintAccount.groupMemberPointer();
@@ -83,10 +83,10 @@ export function Tokens(): NeonNode {
 			"is a function call."} />
 		<Heading at="module" title="One module, two token programs" />
 		<P>
-			<M t="std/solana/token" /> replaces the <M t="anchor_spl" /> crates. The program
+			<M t="geass/solana/token" /> replaces the <M t="anchor_spl" /> crates. The program
 			markers, the decorators and the ids <M t="TOKEN_PROGRAM_ID" />,{" "}
 			<M t="TOKEN_2022_PROGRAM_ID" /> and <M t="ASSOCIATED_TOKEN_PROGRAM_ID" /> come
-			from <M t="std/solana" />.
+			from <M t="geass/solana" />.
 		</P>
 		<Sample code={IMPORT_CODE} />
 		<P>
@@ -225,7 +225,7 @@ export function Tokens(): NeonNode {
 		<P>
 			<M t="mintExtension(kind)" /> and <M t="tokenAccountExtension(kind)" /> are
 			methods of an <M t="Account" />. They take a member of{" "}
-			<M t="ExtensionType" /> from <M t="std/solana/token" /> and return the bytes of
+			<M t="ExtensionType" /> from <M t="geass/solana/token" /> and return the bytes of
 			that extension, or an error when the account does not carry it. Two are decoded
 			for you, the group member pointer and the group member, here for a field{" "}
 			<M t="mint: External<InterfaceMint>" />:

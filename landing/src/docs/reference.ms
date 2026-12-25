@@ -214,7 +214,7 @@ export function Troubleshooting(): NeonNode {
 			<Head a="YOU SEE" b="WHAT TO DO" />
 			<Row
 				a="Cannot find name 'seeds', Undefined variable 'accounts'"
-				b="Add the name to the import from \"std/solana\". Decorators are imported like functions"
+				b="Add the name to the import from \"geass/solana\". Decorators are imported like functions"
 			/>
 			<Row
 				a="Unresolved type 'Mutable' - missing import?"

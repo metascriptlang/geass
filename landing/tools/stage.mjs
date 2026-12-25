@@ -92,7 +92,7 @@ function idlOf(program, spec, where) {
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "geass-stage-"));
 	fs.mkdirSync(path.join(dir, "src"));
 	fs.writeFileSync(path.join(dir, "build.ms"), "import { BuildConfig } from \"std/build\";\n\n" +
-		`const config: BuildConfig = {\n\troot: "src/index.ms",\n\tdefines: { programId: "${PROGRAM_ID}" },\n};\n\n` +
+		`const config: BuildConfig = {\n\tentry: "./src/index.ms",\n\tdefines: { programId: "${PROGRAM_ID}" },\n\tdeps: { "geass": "file:${path.join(landing, "..")}" },\n};\n\n` +
 		"export default config;\n");
 	fs.writeFileSync(path.join(dir, "src/index.ms"), program);
 	fs.writeFileSync(path.join(dir, "src/idl.ms"), spec);

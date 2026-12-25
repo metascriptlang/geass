@@ -18,6 +18,7 @@ function increment(): Result<uint64, ProgramError> {
   counter.count += 1;
   return Result.ok(0);
 }";
+const ADD_CODE = "$ msc add geass@git:github.com/metascriptlang/geass@v0.1.0";
 const TOOLCHAIN_CODE = "$ sh -c \"$(curl -sSfL https://release.anza.xyz/stable/install)\"
 $ cargo-build-sbf --install-only --tools-version v1.57";
 const CHECK_CODE = "$ msc --version
@@ -43,13 +44,18 @@ export function GettingStarted(): NeonNode {
 		</P>
 		<Heading at="installation" title="Installation" />
 		<P>
-			Geass is not a separate package. It is the <M t="std/solana" /> module that ships
-			with the MetaScript compiler, <M t="msc" />. One command installs it:
+			Geass is a package for the MetaScript compiler, <M t="msc" />. Install the
+			compiler first:
 		</P>
 		<Sample code={INSTALL_CODE} />
 		<P>
 			The installer puts <M t="msc" /> on your <M t="PATH" />; open a new terminal
-			before you use it.
+			before you use it. In a project, one command adds Geass to{" "}
+			<M t="build.ms" /> and locks the commit it resolved to in <M t="msc.lock" />:
+		</P>
+		<Sample code={ADD_CODE} />
+		<P>
+			A program then imports <M t="geass/solana" />.
 		</P>
 		<P>
 			The first build for your own machine, such as <M t="msc test" />, asks before it
@@ -86,8 +92,10 @@ export function GettingStarted(): NeonNode {
 		</Table>
 		<P>
 			The source, the releases and the issue tracker are at{" "}
-			<L to="https://github.com/metascriptlang/compiler" t="github.com/metascriptlang/compiler" />;
-			Geass is its <M t="std/solana" /> directory. Questions go to the{" "}
+			<L to="https://github.com/metascriptlang/geass" t="github.com/metascriptlang/geass" />,
+			and the compiler's at{" "}
+			<L to="https://github.com/metascriptlang/compiler" t="github.com/metascriptlang/compiler" />.
+			Questions go to the{" "}
 			<L to="https://discord.gg/gCwkmqS3xB" t="MetaScript Discord" />.
 		</P>
 	</>;

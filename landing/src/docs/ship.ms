@@ -7,8 +7,8 @@ const TEST_CODE = "when (testBuild) {
   import {
     Pubkey, SYSTEM_PROGRAM_ID, declaredProgramId, decode, findProgramAddressOf,
     instructionDiscriminator,
-  } from \"std/solana\";
-  import { HostAccount, run } from \"std/solana/host\";
+  } from \"geass/solana\";
+  import { HostAccount, run } from \"geass/solana/host\";
 
   function wallet(id: uint8): HostAccount {
     let key = Pubkey.zero();
@@ -66,7 +66,7 @@ const TEST_CODE = "when (testBuild) {
 const TEST_RUN_CODE = "$ msc test src/index.ms --tests-in-dir
  Test Files  1 passed (1)
       Tests  2 passed (2)";
-const CLOCK_CODE = "import { invocations, logs, setClock, signerIs } from \"std/solana/host\";
+const CLOCK_CODE = "import { invocations, logs, setClock, signerIs } from \"geass/solana/host\";
 
 setClock({
   slot: 7, epochStartTimestamp: 0, epoch: 0, leaderScheduleEpoch: 0,
@@ -134,7 +134,7 @@ const result = svm.sendTransaction(await signTransactionMessageWithSigners(messa
 console.log(`${result.computeUnitsConsumed()} CU`);";
 const LITESVM_OUT_CODE = "Program B7ihZyoXZ1fwAY3TugkiFJ6SXkzJwMuQrxrekBaSmn32 consumed 1409 of 200000 compute units
 Program B7ihZyoXZ1fwAY3TugkiFJ6SXkzJwMuQrxrekBaSmn32 success";
-const IDL_CODE = "import { anchorIdl } from \"std/solana/idl\";
+const IDL_CODE = "import { anchorIdl } from \"geass/solana/idl\";
 import { Escrow, EscrowError, EscrowOp, MakeArgs } from \"./layout\";
 import { MakeAccounts, RefundAccounts, TakeAccounts } from \"./program\";
 
@@ -186,7 +186,7 @@ const built = await client.methods
 const state = client.coder.accounts.decode(\"escrow\", Buffer.from(stored.data));";
 const MS_CLIENT_CODE = "import {
   BorshWriter, Pubkey, decode, derivedAddressOf, instructionDiscriminator,
-} from \"std/solana\";
+} from \"geass/solana\";
 import { Counter } from \"./layout\";
 
 const program = Pubkey.parse(\"B7ihZyoXZ1fwAY3TugkiFJ6SXkzJwMuQrxrekBaSmn32\");
@@ -252,7 +252,7 @@ export function Testing(): NeonNode {
 			"simulator of the runtime. The built program then runs in LiteSVM."} />
 		<Heading at="host-tests" title="Tests beside the program" />
 		<P>
-			<M t="std/solana/host" /> is the simulator. <M t="run" /> builds the input the
+			<M t="geass/solana/host" /> is the simulator. <M t="run" /> builds the input the
 			loader would, calls your entry, writes owner, lamports and data back into the same
 			account list and returns the program's result.
 		</P>
@@ -408,7 +408,7 @@ export function Clients(): NeonNode {
 		<Heading at="metascript-client" title="A client in MetaScript" />
 		<P>
 			Declare account types in a module the program and the client share. On the
-			JavaScript target and on your own machine, <M t="std/solana" /> has the same{" "}
+			JavaScript target and on your own machine, <M t="geass/solana" /> has the same{" "}
 			<M t="Pubkey" />, the discriminators, PDA derivation, a Borsh writer and reader
 			and the account codec, which checks what the program checks. The{" "}
 			<M t="bytes" /> of a <M t="BorshWriter" /> are the instruction data; sending is

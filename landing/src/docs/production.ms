@@ -15,7 +15,7 @@ const NARROW_CODE = "if (given.bump > 255) {
   return Result.err(ProgramError.invalidInstructionData());
 }
 counter.bump = given.bump as uint8;";
-const SECURITY_TXT_CODE = "import { securityTxt } from \"std/solana\";
+const SECURITY_TXT_CODE = "import { securityTxt } from \"geass/solana\";
 
 securityTxt({
   name: \"Counter\",
@@ -28,7 +28,7 @@ const user = x.user.asAccount();
 vault.setLamports(vault.lamports() - given.amount);
 user.setLamports(user.lamports() + given.amount);";
 const DIVISION_CODE = "const config = {
-  globalImports: [\"std/solana/arithmetic\"],
+  globalImports: [\"geass/solana/arithmetic\"],
 };
 export default config;";
 
@@ -140,7 +140,7 @@ export function Security(): NeonNode {
 				b="Compare before the cast"
 			/>
 			<Row
-				a="std/solana/arithmetic does not stop on the lowest int64 divided by -1"
+				a="geass/solana/arithmetic does not stop on the lowest int64 divided by -1"
 				b="Refuse that divisor yourself. See Performance"
 			/>
 			<Row
@@ -243,7 +243,7 @@ export function Performance(): NeonNode {
 		<P>
 			sBPF has no signed divide instruction, so <M t="/" /> and <M t="%" /> on{" "}
 			<M t="int32" /> and <M t="int64" /> become a library call.{" "}
-			<M t="std/solana/arithmetic" /> divides the magnitudes as unsigned and restores
+			<M t="geass/solana/arithmetic" /> divides the magnitudes as unsigned and restores
 			the sign. One line of <M t="build.ms" /> applies it to every module:
 		</P>
 		<Sample code={DIVISION_CODE} />
