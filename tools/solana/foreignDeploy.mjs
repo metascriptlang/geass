@@ -4,11 +4,12 @@ import { AccountRole, address, getAddressEncoder, getProgramDerivedAddress, lamp
 import { SUITES, anchorTag, mainnetFeatures, oracleAccounts } from "./anchorSuites.mjs";
 import { ASSOCIATED, SYSTEM, TOKEN, concat, keypair, sendTransaction, u64 } from "./svm.mjs";
 
-// node foreignDeploy.mjs <label>=<dir> ...  (dir holds helloworld.so vault.so nested.so propAmm.so multisig.so)
-// Each .so is loaded at its declared id D and at a fresh id X in one LiteSVM. A label named "before"
-// expects the early id check (Custom(4100)) at X; any other label expects no check.
-const ARTIFACT = { helloworld: "helloworld", vault: "vault", nested: "nested", "prop-amm": "propAmm", multisig: "multisig" };
-const FOLDED = new Set(["helloworld/init", "nested/initialize"]);
+// node foreignDeploy.mjs <suite>=<program.so> ... (every suite of anchorSuites.mjs, and escrow)
+// Each program is loaded at its declared id D and at a fresh id X in one LiteSVM. An instruction whose seeds are
+// all literals compares with D's address folded at compile time, so at X it refuses X's own accounts too.
+const PROGRAMS = new Map(process.argv.slice(2).map((arg) => arg.split("=")));
+const FOLDED_INITS = ["helloworld/init", "nested/initialize"];
+const FOLDED = new Set([...FOLDED_INITS, "nested/increment", "nested/reset"]);
 const X = (await keypair(91)).address;
 
 const OVER_EXISTING = { name: "initialize-over-D-oracle", foreignOnly: true, async build(ctx) {
@@ -98,7 +99,7 @@ async function escrowWorld(path, program, svm) {
 	return { maker, taker, signers, ix, escrow, vault, keys: [maker.address, taker.address, mintA, mintB, ...Object.values(a), escrow, vault], amount, a };
 }
 
-async function escrowRows(label, path, before) {
+async function escrowRows(path) {
 	const mk = () => { const svm = new LiteSVM(); svm.addProgramFromFile(ESCROW_ID, path); svm.addProgramFromFile(X, path); return svm; };
 	const run = async (svm, w, program, name) => {
 		const ctx = { svm, payer: name === "take" ? w.taker : w.maker, signers: w.signers };
@@ -113,14 +114,14 @@ async function escrowRows(label, path, before) {
 		const first = await run(svm, d, ESCROW_ID, name);
 		const gone = (k) => { const a = svm.getAccount(k); return !a.exists || a.lamports === 0n; };
 		const closed = gone(d.vault) && gone(d.escrow);
-		row(label, `escrow/${name}`, "1 normal at D", first, "-", (x) => !made.failed && !x.failed && closed);
+		row(`escrow/${name}`, "1 normal at D", first, "-", (x) => !made.failed && !x.failed && closed);
 		const svm2 = mk();
 		const d2 = await escrowWorld(path, ESCROW_ID, svm2);
 		await run(svm2, d2, ESCROW_ID, "make");
 		const watched2 = d2.keys.filter((k) => k !== (name === "take" ? d2.taker : d2.maker).address);
 		const snap = snapshot(svm2, watched2);
 		const xr = await run(svm2, d2, X, name);
-		row(label, `escrow/${name}`, "2/3 D's accounts, call X", xr, snapshot(svm2, watched2) === snap, (x, u) => x.failed && u);
+		row(`escrow/${name}`, "2/3 D's accounts, call X", xr, snapshot(svm2, watched2) === snap, (x, u) => x.failed && u);
 		const svm3 = mk();
 		const d3 = await escrowWorld(path, ESCROW_ID, svm3);
 		await run(svm3, d3, ESCROW_ID, "make");
@@ -131,83 +132,75 @@ async function escrowRows(label, path, before) {
 		const t3 = m3.failed ? m3 : await run(svm3, x3, X, name);
 		const gone3 = (k) => { const a = svm3.getAccount(k); return !a.exists || a.lamports === 0n; };
 		const stateOk = !m3.failed && !t3.failed && gone3(x3.vault) && gone3(x3.escrow);
-		row(label, `escrow/make+${name}`, "4 X's own accounts, call X", t3, snapshot(svm3, watched3) === snapD, (x, u) => u && (before ? m3.failed && code(m3.error) === "4100" : stateOk));
+		row(`escrow/make+${name}`, "4 X's own accounts, call X", t3, snapshot(svm3, watched3) === snapD, (x, u) => u && stateOk);
 	}
 }
 
 let failures = 0;
 const rows = [];
-function row(label, name, scenario, r, unchanged, expectation) {
+function row(name, scenario, r, unchanged, expectation) {
 	const pass = expectation(r, unchanged);
 	if (!pass) failures++;
-	rows.push({ label, name, scenario, result: r.failed ? "refused " + code(r.error) : "ok", cu: r.cu, unchanged, pass });
+	rows.push({ name, scenario, result: r.failed ? "refused " + code(r.error) : "ok", cu: r.cu, unchanged, pass });
 }
 
-for (const arg of process.argv.slice(2)) {
-	const [label, dir] = arg.split("=");
-	const before = label === "before";
-	for (const suite of SUITES) {
-		const path = `${dir}/${ARTIFACT[suite.name]}.so`;
-		const D = address(suite.programId);
-		const cases = [...suite.cases, ...(suite.name === "prop-amm" ? [OVER_EXISTING] : []),
-			...suite.cases.filter((k) => FOLDED.has(`${suite.name}/${k.name}`)).map(prefunded)];
-		for (const kase of cases) {
-			const name = `${suite.name}/${kase.name}`;
-			const folded = FOLDED.has(name);
-			const createsForX = name === "prop-amm/initialize";
-			const d = await newWorld(path, [D, X]);
-			d.programId = D;
-			const built = await kase.build(d);
-			const watchedD = keysOf(built, d);
-			if (!kase.foreignOnly) {
-				const home = await newWorld(path, [D, X]);
-				home.programId = D;
-				const b = await kase.build(home);
-				const r = await send(home, D, b, "anchor");
-				let stateOk = !r.failed;
-				if (stateOk && b.check) { try { b.check(); } catch { stateOk = false; } }
-				row(label, name, "1 normal at D", r, "-", (x) => !x.failed && stateOk);
-			}
-			{
-				const probe = await newWorld(path, [D, X]);
-				probe.programId = X;
-				const xKeys = keysOf(await kase.build(probe), probe);
-				const watched = [...new Set([...watchedD, ...xKeys])];
-				const payerBefore = d.svm.getAccount(d.payer.address).lamports;
-				const snap = snapshot(d.svm, watched);
-				const r = await send(d, X, built, "anchor");
-				const delta = d.svm.getAccount(d.payer.address).lamports - payerBefore;
-				const fee = 5000n * BigInt(new Set([d.payer.address, ...built.accounts.filter((m) => m.signer).map((m) => m.account)]).size);
-				const same = snapshot(d.svm, watched) === snap && delta <= 0n && delta >= -fee;
-				if (createsForX && !before) {
-					const made = d.svm.getAccount(built.accounts[1].account);
-					row(label, name, "2/3 D's accounts, call X", r, `${same} (creates an X-owned oracle on the caller's own keypair, nothing of D's)`,
-						(x) => !x.failed && made.programAddress === X);
-				} else row(label, name, "2/3 D's accounts, call X", r, same, (x, u) => x.failed && u);
-			}
-			if (!kase.foreignOnly) {
-				const both = await newWorld(path, [D, X]);
-				both.programId = D;
-				const bd = await kase.build(both);
-				const watched = keysOf(bd, both);
-				const snap = snapshot(both.svm, watched);
-				const own = Object.assign(Object.create(both), { programId: X, signer: (seed) => both.signer(seed === 7 ? seed : seed + 100) });
-				const bx = await kase.build(own);
-				const r = await send(own, X, bx, "anchor");
-				let stateOk = !r.failed;
-				if (stateOk && bx.check) { try { bx.check(); } catch { stateOk = false; } }
-				const same = snapshot(both.svm, watched) === snap;
-				row(label, name, "4 X's own accounts, call X", r, same, (x, u) => u && (before ? x.failed && code(x.error) === "4100"
-					: folded ? x.failed : !x.failed && stateOk));
-			}
+for (const suite of SUITES) {
+	const path = PROGRAMS.get(suite.name);
+	const D = address(suite.programId);
+	const cases = [...suite.cases, ...(suite.name === "prop-amm" ? [OVER_EXISTING] : []),
+		...suite.cases.filter((k) => FOLDED_INITS.includes(`${suite.name}/${k.name}`)).map(prefunded)];
+	for (const kase of cases) {
+		const name = `${suite.name}/${kase.name}`;
+		const folded = FOLDED.has(name);
+		const createsForX = name === "prop-amm/initialize";
+		const d = await newWorld(path, [D, X]);
+		d.programId = D;
+		const built = await kase.build(d);
+		const watchedD = keysOf(built, d);
+		if (!kase.foreignOnly) {
+			const home = await newWorld(path, [D, X]);
+			home.programId = D;
+			const b = await kase.build(home);
+			const r = await send(home, D, b, "anchor");
+			let stateOk = !r.failed;
+			if (stateOk && b.check) { try { b.check(); } catch { stateOk = false; } }
+			row(name, "1 normal at D", r, "-", (x) => !x.failed && stateOk);
+		}
+		{
+			const probe = await newWorld(path, [D, X]);
+			probe.programId = X;
+			const xKeys = keysOf(await kase.build(probe), probe);
+			const watched = [...new Set([...watchedD, ...xKeys])];
+			const payerBefore = d.svm.getAccount(d.payer.address).lamports;
+			const snap = snapshot(d.svm, watched);
+			const r = await send(d, X, built, "anchor");
+			const delta = d.svm.getAccount(d.payer.address).lamports - payerBefore;
+			const fee = 5000n * BigInt(new Set([d.payer.address, ...built.accounts.filter((m) => m.signer).map((m) => m.account)]).size);
+			const same = snapshot(d.svm, watched) === snap && delta <= 0n && delta >= -fee;
+			if (createsForX) {
+				const made = d.svm.getAccount(built.accounts[1].account);
+				row(name, "2/3 D's accounts, call X", r, `${same} (creates an X-owned oracle on the caller's own keypair, nothing of D's)`,
+					(x) => !x.failed && made.programAddress === X);
+			} else row(name, "2/3 D's accounts, call X", r, same, (x, u) => x.failed && u);
+		}
+		if (!kase.foreignOnly) {
+			const both = await newWorld(path, [D, X]);
+			both.programId = D;
+			const bd = await kase.build(both);
+			const watched = keysOf(bd, both);
+			const snap = snapshot(both.svm, watched);
+			const own = Object.assign(Object.create(both), { programId: X, signer: (seed) => both.signer(seed === 7 ? seed : seed + 100) });
+			const bx = await kase.build(own);
+			const r = await send(own, X, bx, "anchor");
+			let stateOk = !r.failed;
+			if (stateOk && bx.check) { try { bx.check(); } catch { stateOk = false; } }
+			const same = snapshot(both.svm, watched) === snap;
+			row(name, "4 X's own accounts, call X", r, same, (x, u) => u && (folded ? x.failed && code(x.error) === "2006" : !x.failed && stateOk));
 		}
 	}
 }
-for (const arg of process.argv.slice(2)) {
-	const [label, dir] = arg.split("=");
-	await escrowRows(label, `${dir}/escrow.so`, label === "before");
-}
-console.log(["label", "case", "scenario", "result", "CU", "D unchanged", "assert"].join("\t"));
-for (const r of rows) console.log([r.label, r.name, r.scenario, r.result, r.cu, r.unchanged, r.pass ? "pass" : "FAIL"].join("\t"));
+await escrowRows(PROGRAMS.get("escrow"));
+console.log(["case", "scenario", "result", "CU", "D unchanged", "assert"].join("\t"));
+for (const r of rows) console.log([r.name, r.scenario, r.result, r.cu, r.unchanged, r.pass ? "pass" : "FAIL"].join("\t"));
 console.log(failures === 0 ? "foreignDeploy: all assertions hold" : `foreignDeploy: ${failures} assertion(s) FAILED`);
 process.exit(failures === 0 ? 0 : 1);

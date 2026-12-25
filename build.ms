@@ -115,6 +115,9 @@ function idlOf(entry: string): LazyPath {
 
 const escrowIdl = idlOf("examples/escrow/idl.cms");
 const benchmarks = ["helloworld", "vault", "nested", "multisig", "propAmm"];
+const suites = benchmarks.map((name: string): string => name == "propAmm" ? "prop-amm" : name);
+const benchmarkPrograms = benchmarks.map((name: string): LazyPath => program(`examples/anchorBench/${name}/program.ms`, [RELEASE], name));
+const escrow = program("examples/escrow/program.ms", [RELEASE], "escrow");
 
 const releaseProbes = [
 	"accountValues", "logText", "createAccountPrefund", "failFirst", "arrayCount", "tokenInterface", "pow", "hostFidelity", "tokenOps",
@@ -144,7 +147,8 @@ export const svm = step({
 			program(accountLimit, [RELEASE], "accountLimit"),
 		]),
 		replayed("escrow", [program("examples/escrow/program.ms", [], "escrowDebug"), escrowIdl]),
-		replayed("escrow", [program("examples/escrow/program.ms", [RELEASE], "escrow"), escrowIdl]),
+		replayed("escrow", [escrow, escrowIdl]),
+		replayed("foreignDeploy", benchmarkPrograms.concat([escrow]), suites.concat(["escrow"]).map((suite: string): string => `${suite}=`)),
 		replayed("fixedArgumentArrays", [
 			program("test/guard/fixtures/solanaFixedArgumentArrays.ms", [RELEASE], "fixedArgumentArrays"),
 			idlOf("test/guard/fixtures/solanaFixedArgumentArrayIdl.ms"),
@@ -153,11 +157,7 @@ export const svm = step({
 			program(securityTxt, [RELEASE, "-d:withSecurityTxt"], "securityTxt"),
 			program(securityTxt, [RELEASE], "noSecurityTxt"),
 		]),
-		replayed(
-			"anchorBench",
-			benchmarks.map((name: string): LazyPath => program(`examples/anchorBench/${name}/program.ms`, [RELEASE], name)),
-			benchmarks.map((name: string): string => `${name == "propAmm" ? "prop-amm" : name}:geass:anchor:`),
-		),
+		replayed("anchorBench", benchmarkPrograms, suites.map((suite: string): string => `${suite}:geass:anchor:`)),
 	]),
 });
 export default step({ description: "test, guard and svm", inputs: [test, guard, svm] });
