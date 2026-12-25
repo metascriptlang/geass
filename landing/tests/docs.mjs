@@ -17,7 +17,7 @@ try {
 	assert.equal(await page.locator("h1").innerText(), "Getting started");
 	assert.equal(await page.locator("canvas").count(), 0, "the docs page mounted the mech canvas");
 	await page.waitForFunction(() => new Set([...document.querySelectorAll("span")].map(span => span.style.color)).size > 3);
-	assert.match(await page.locator("body").innerText(), /std\/solana/);
+	assert.match(await page.locator("body").innerText(), /geass\/solana/);
 	const described = async title => {
 		const about = await page.evaluate(() => [...document.querySelectorAll('meta[name="description"]')].map(meta => meta.content));
 		assert.equal(about.length, 1, `${title} has one description`);
