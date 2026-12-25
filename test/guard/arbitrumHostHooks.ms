@@ -4,6 +4,7 @@
 // RED MEANS a hook import, export or result path changed.
 import { cwd, env, execFileResult } from "std/process";
 import { ensureDir, exists, writeFile } from "std/fs";
+import { succeeded } from "../succeeded";
 
 const root = cwd();
 const compilerEnv = env.get("MSC");
@@ -19,7 +20,7 @@ function build(source: string, output: string): void {
 	if (!writeFile(`${output}.log`, built.output + built.errorOutput).ok) {
 		throw new Error(`cannot save ${output}.log`);
 	}
-	if (!built.started || !built.pipeOk || built.exitCode != 0 || built.signal != 0 || !exists(output)) {
+	if (!succeeded(built) || !exists(output)) {
 		throw new Error(`arbitrum build of ${source} failed: ${built.output}${built.errorOutput}`);
 	}
 }
@@ -89,7 +90,7 @@ const ran = execFileResult("node", [host, `${dir}/counter.wasm`, `${dir}/log.was
 if (!writeFile(`${dir}/run.log`, ran.output + ran.errorOutput).ok) {
 	throw new Error("cannot save arbitrum host log");
 }
-if (!ran.started || !ran.pipeOk || ran.exitCode != 0 || ran.signal != 0 ||
+if (!succeeded(ran) ||
 	ran.output.trim() != "ARBITRUM-HOOKS-OK") {
 	throw new Error(`arbitrum host run failed: ${ran.output}${ran.errorOutput}`);
 }

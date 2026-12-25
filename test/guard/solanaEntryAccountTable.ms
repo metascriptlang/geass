@@ -14,6 +14,7 @@
 // out-of-range maximum builds.
 import { execFileResult, ExecFileResult, cwd, exit, env } from "std/process";
 import { writeFile, ensureDir, removeAll, exists, readDir, readFile } from "std/fs";
+import { succeeded } from "../succeeded";
 
 const root = cwd();
 const mscEnv = env.get("MSC");
@@ -53,7 +54,7 @@ function unitHolding(text: string): string {
 }
 
 const emitted = build(["--emit=c"]);
-if (emitted.exitCode != 0) {
+if (!succeeded(emitted)) {
 	report(`--emit=c failed: ${emitted.output}${emitted.errorOutput}`);
 	exit(1);
 }
@@ -84,7 +85,7 @@ if (probe.exitCode != 0 && (probe.output + probe.errorOutput).includes("--os=sol
 	console.log("GUARD-SKIP no SBF toolchain on this host");
 	exit(0);
 }
-if (probe.exitCode != 0) report(`default build failed: ${probe.output}${probe.errorOutput}`);
+if (!succeeded(probe)) report(`default build failed: ${probe.output}${probe.errorOutput}`);
 
 for (const bad of ["0", "256"]) {
 	const refused = build([`-d:MS_SOL_MAX_ACCOUNTS=${bad}`, `--output=bad${bad}.so`]);
@@ -100,7 +101,7 @@ else if (!(macro.output + macro.errorOutput).includes("-d:MS_SOL_MAX_ACCOUNTS=<n
 }
 for (const good of ["1", "255"]) {
 	const built = build([`-d:MS_SOL_MAX_ACCOUNTS=${good}`, `--output=good${good}.so`]);
-	if (built.exitCode != 0) report(`MS_SOL_MAX_ACCOUNTS=${good} did not build: ${built.output}${built.errorOutput}`);
+	if (!succeeded(built)) report(`MS_SOL_MAX_ACCOUNTS=${good} did not build: ${built.output}${built.errorOutput}`);
 }
 
 if (failed != 0) exit(1);

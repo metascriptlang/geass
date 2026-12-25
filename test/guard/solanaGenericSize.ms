@@ -31,6 +31,7 @@
 import { execFileResult, cwd, exit, env, findOnPath } from "std/process";
 import { writeFile, ensureDir, removeAll, exists, readDir } from "std/fs";
 import { dirname } from "std/fs/path";
+import { succeeded } from "../succeeded";
 
 const TYPES = 9;
 const root = cwd();
@@ -247,7 +248,7 @@ writeFile(`${dir}/probe.ms`, probeSource());
 const objects = `${dir}/objects`;
 const built = execFileResult(msc, ["build", "probe.ms", "--os=solana", "--lto=off", `--cache-dir=${objects}`, `--output=${program}`], dir);
 if (built.exitCode != 0 && (built.output + built.errorOutput).includes("--os=solana requires ")) skip("no SBF toolchain on this host");
-if (built.exitCode != 0) {
+if (!succeeded(built)) {
 	report(`the probe did not build: ${built.output}${built.errorOutput}`);
 	exit(1);
 }
@@ -318,7 +319,7 @@ for (const file of readDir(objects)) {
 }
 if (objectArgs.length == 2) { report("no probe objects to measure"); exit(1); }
 const unlinked = execFileResult(readelf, objectArgs);
-if (unlinked.exitCode != 0) { report(`cannot measure probe objects: ${unlinked.errorOutput}`); exit(1); }
+if (!succeeded(unlinked)) { report(`cannot measure probe objects: ${unlinked.errorOutput}`); exit(1); }
 const objectSizes = symbolSizes(unlinked.output, true);
 const sizes = symbolSizes(symbols, false);
 

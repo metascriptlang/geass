@@ -13,6 +13,7 @@
 
 import { execFileResult, ExecFileResult, cwd, exit, env } from "std/process";
 import { ensureDir, removeAll, readFile } from "std/fs";
+import { succeeded } from "../succeeded";
 
 const root = cwd();
 const mscEnv = env.get("MSC");
@@ -78,7 +79,7 @@ function elf(label: string, fixture: string, expected: uint8[]): void {
 	const output = `${dir}/${label}.so`;
 	const built = run(["build", fixture, "--os=solana", "--release", `--output=${output}`]);
 	if (built.exitCode != 0 && (built.output + built.errorOutput).includes("--os=solana requires ")) skip("no SBF toolchain on this host");
-	if (built.exitCode != 0) {
+	if (!succeeded(built)) {
 		report(`${label}: build failed: ${built.output}${built.errorOutput}`);
 		return;
 	}
@@ -139,7 +140,7 @@ pair(required, "policy", str("none"));
 elf("required", `${fixtures}/solanaSecurityTxtRequired.ms`, block(required));
 
 const tested = run(["test", `${fixtures}/solanaSecurityTxt.ms`]);
-if (tested.exitCode != 0) report(`host tests of the program that declares securityTxt failed: ${tested.output}${tested.errorOutput}`);
+if (!succeeded(tested)) report(`host tests of the program that declares securityTxt failed: ${tested.output}${tested.errorOutput}`);
 
 if (failed != 0) exit(1);
 console.log("GUARD-OK");

@@ -3,6 +3,7 @@
 
 import { execFileResult, cwd, env } from "std/process";
 import { ensureDir, removeAll, readFile, readDir } from "std/fs";
+import { succeeded } from "./succeeded";
 
 function programC(mode: string): string {
 	const root = cwd();
@@ -14,7 +15,7 @@ function programC(mode: string): string {
 	const args = ["build", `${root}/examples/escrow/program.ms`, "--os=solana", "--emit=c", "--output=p"];
 	if (mode != "") args.push(mode);
 	const r = execFileResult(msc, args, at);
-	if (r.exitCode != 0) return "error: " + r.errorOutput;
+	if (!succeeded(r)) return "error: " + r.errorOutput;
 	let all = "";
 	for (const dir of readDir(`${at}/out`)) {
 		for (const file of readDir(`${at}/out/${dir}`)) {

@@ -13,6 +13,7 @@
 // GREEN POST-FIX: GUARD-OK.
 import { execFileResult, cwd, exit, env } from "std/process";
 import { writeFile, ensureDir, removeAll, exists, readFile, readDir } from "std/fs";
+import { succeeded } from "../succeeded";
 
 const root = cwd();
 const mscEnv = env.get("MSC");
@@ -31,7 +32,7 @@ ensureDir(dir);
 writeFile(`${dir}/prog.ms`, "import { account, logU64 } from \"geass/solana\";\nfunction main(): void { const first = account(0); if (first.ok) { logU64(1); } }\nmain();\n");
 
 const built = execFileResult(msc, ["build", "prog.ms", "--os=solana", "--release", "--emit=c"], dir);
-if (built.exitCode != 0) {
+if (!succeeded(built)) {
 	report(`--emit=c failed: ${built.output}${built.errorOutput}`);
 	exit(1);
 }

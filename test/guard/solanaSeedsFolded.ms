@@ -18,6 +18,7 @@
 
 import { execFileResult, ExecFileResult, cwd, exit, env } from "std/process";
 import { ensureDir, removeAll, exists, readFile, readFileBytes } from "std/fs";
+import { succeeded } from "../succeeded";
 
 const root = cwd();
 const mscEnv = env.get("MSC");
@@ -65,7 +66,7 @@ function program(label: string, source: string, defines: string[], wantSha: bool
 	args.push(`--output=${output}`);
 	const built = run(args);
 	if (built.exitCode != 0 && (built.output + built.errorOutput).includes("--os=solana requires ")) skip("no SBF toolchain on this host");
-	if (built.exitCode != 0) {
+	if (!succeeded(built)) {
 		report(`${label}: build failed: ${built.output}${built.errorOutput}`);
 		return;
 	}
@@ -89,9 +90,9 @@ program("storedBump", stored, [declared], false, false);
 program("storedBumpUndeclared", stored, [], true, false);
 
 const tested = run(["test", declared, fixture]);
-if (tested.exitCode != 0) report(`host tests of the folded seeds failed: ${tested.output}${tested.errorOutput}`);
+if (!succeeded(tested)) report(`host tests of the folded seeds failed: ${tested.output}${tested.errorOutput}`);
 const testedStored = run(["test", declared, stored]);
-if (testedStored.exitCode != 0) report(`host tests of the folded stored bump failed: ${testedStored.output}${testedStored.errorOutput}`);
+if (!succeeded(testedStored)) report(`host tests of the folded stored bump failed: ${testedStored.output}${testedStored.errorOutput}`);
 
 if (failed != 0) exit(1);
 console.log("GUARD-OK");

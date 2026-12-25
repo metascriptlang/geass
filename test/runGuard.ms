@@ -1,5 +1,6 @@
 import { ExecFileResult, argv, env, execFileResult, exit } from "std/process";
 import { readFile } from "std/fs";
+import { succeeded } from "./succeeded";
 
 const msc = argv[1];
 const guard = argv[2];
@@ -52,7 +53,7 @@ for (const text of (file.ok ? file.value : "").split("\n")) {
 if (printed.length > 0) {
 	const ran = execFileResult(msc, ["run", `--cache-dir=${program}.cache`].concat(target).concat([guard]));
 	const said = outputOf(ran);
-	if (ran.exitCode != 0) refuse(`exit ${ran.exitCode}\n${said}`);
+	if (!succeeded(ran)) refuse(`exit ${ran.exitCode}, signal ${ran.signal}\n${said}`);
 	for (const wanted of printed) {
 		if (!said.contains(wanted)) refuse(`does not print: ${wanted}\n${said}`);
 	}
@@ -63,11 +64,11 @@ const built = execFileResult(msc, ["build", guard].concat(flags).concat([`--outp
 const log = outputOf(built);
 
 if (diagnostics.length == 0) {
-	if (built.exitCode != 0) refuse(`does not build\n${log}`);
+	if (!succeeded(built)) refuse(`does not build\n${log}`);
 	if (flags.length > 0) exit(0);
 	const ran = execFileResult(program, []);
 	const said = outputOf(ran);
-	if (ran.exitCode != 0) refuse(`exit ${ran.exitCode}\n${said}`);
+	if (!succeeded(ran)) refuse(`exit ${ran.exitCode}, signal ${ran.signal}\n${said}`);
 	if (said.contains("GUARD-SKIP")) refuse(`checked nothing\n${said}`);
 	exit(0);
 }
