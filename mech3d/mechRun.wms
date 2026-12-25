@@ -1,4 +1,4 @@
-import { embedRegister, setViewSampleCount } from "../../void/src/sokol/gpu";
+import { embedRegister, setViewSampleCount } from "../../void/src/host/gpu";
 
 export function runMech(init: () => void, frame: () => void): void {
 	setViewSampleCount(4);

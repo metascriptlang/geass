@@ -1,4 +1,4 @@
-import { gfxSetup, fbWidth, fbHeight } from "../../void/src/sokol/gpu";
+import { gfxSetup, fbWidth, fbHeight } from "../../void/src/host/gpu";
 import { runMech } from "./mechRun";
 import { beginScreenPassWith, commit, endPass } from "../../void/src/gpu/door";
 import { Vec4, vec3, eulerQuat } from "../../void/src/math/math3d";
@@ -55,7 +55,7 @@ import {
 	setOutlineSettings,
 } from "../../void/src/void3d/forwardRenderer";
 
-@include("../../void/src/sokol/bridge.h");
+@include("../../void/src/host/bridge.h");
 @include("./mechHost.h");
 @compile("./mechHost.c");
 extern function mechFileSize(name: cstring): int64;
@@ -171,9 +171,9 @@ function stop(message: string): void {
 
 function readFile(name: cstring): uint8[] {
 	const size: int64 = mechFileSize(name);
-	if (size <= 0) { stop(`${name} could not be read`); }
+	if (size <= 0) { stop(`${name as string} could not be read`); }
 	let bytes: uint8[] = new Array(size as int32);
-	if (mechFileRead(name, bytes) == 0) { stop(`${name} was cut short`); }
+	if (mechFileRead(name, bytes) == 0) { stop(`${name as string} was cut short`); }
 	return bytes;
 }
 
