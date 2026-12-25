@@ -2,46 +2,15 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import anchor from "@coral-xyz/anchor";
 import { LiteSVM } from "litesvm";
-import {
-	AccountRole,
-	address,
-	appendTransactionMessageInstruction,
-	createKeyPairSignerFromPrivateKeyBytes,
-	createTransactionMessage,
-	getAddressEncoder,
-	getProgramDerivedAddress,
-	lamports,
-	pipe,
-	setTransactionMessageFeePayerSigner,
-	setTransactionMessageLifetimeUsingBlockhash,
-	signTransactionMessageWithSigners,
-} from "@solana/kit";
+import { AccountRole, address, getAddressEncoder, getProgramDerivedAddress, lamports } from "@solana/kit";
+import { ASSOCIATED, SYSTEM, TOKEN, concat, keypair, sendTransaction, u64 } from "./svm.mjs";
 
 const { BN, Program, parseIdlErrors, web3 } = anchor;
-const SYSTEM = address("11111111111111111111111111111111");
-const TOKEN = address("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
-const ASSOCIATED = address("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
 const encoder = getAddressEncoder();
 const [programPath, idlPath] = process.argv.slice(2);
 if (!programPath || !idlPath) {
 	console.error("usage: node escrow.mjs <escrow.so> <escrow-idl.json>");
 	process.exit(2);
-}
-
-function u64(value) {
-	const bytes = new Uint8Array(8);
-	new DataView(bytes.buffer).setBigUint64(0, BigInt(value), true);
-	return bytes;
-}
-
-function concat(...parts) {
-	const out = new Uint8Array(parts.reduce((total, part) => total + part.length, 0));
-	let offset = 0;
-	for (const part of parts) {
-		out.set(part, offset);
-		offset += part.length;
-	}
-	return out;
 }
 
 function discriminator(name) {
@@ -81,17 +50,17 @@ const hex = (bytes) => Buffer.from(bytes).toString("hex");
 let failures = 0;
 const idl = JSON.parse(readFileSync(idlPath, "utf8"));
 // The program runs at the id its build declares (the IDL's address); an IDL without one gets a fixed key.
-const programAddress = idl.address !== "" ? idl.address : (await createKeyPairSignerFromPrivateKeyBytes(new Uint8Array(32).fill(7))).address;
+const programAddress = idl.address !== "" ? idl.address : (await keypair(7)).address;
 idl.address = programAddress;
 const client = new Program(idl, { connection: new web3.Connection("http://127.0.0.1:1") });
 
 async function scenario(label, body) {
 	const svm = new LiteSVM();
 	svm.addProgramFromFile(programAddress, programPath);
-	const maker = await createKeyPairSignerFromPrivateKeyBytes(new Uint8Array(32).fill(1));
-	const taker = await createKeyPairSignerFromPrivateKeyBytes(new Uint8Array(32).fill(2));
-	const mintA = (await createKeyPairSignerFromPrivateKeyBytes(new Uint8Array(32).fill(3))).address;
-	const mintB = (await createKeyPairSignerFromPrivateKeyBytes(new Uint8Array(32).fill(4))).address;
+	const maker = await keypair(1);
+	const taker = await keypair(2);
+	const mintA = (await keypair(3)).address;
+	const mintB = (await keypair(4)).address;
 	svm.airdrop(maker.address, lamports(10_000_000_000n));
 	svm.airdrop(taker.address, lamports(10_000_000_000n));
 	const putToken = (account, data, rent) => svm.setAccount({
@@ -137,21 +106,9 @@ async function scenario(label, body) {
 			...(meta.signer ? { signer: signers.get(meta.address) } : {}),
 		}));
 		const instruction = { programAddress: programAddress, accounts, data: new Uint8Array(built.data) };
-		const message = pipe(
-			createTransactionMessage({ version: 0 }),
-			(m) => setTransactionMessageFeePayerSigner(payer, m),
-			(m) => setTransactionMessageLifetimeUsingBlockhash(
-				{ blockhash: svm.latestBlockhash(), lastValidBlockHeight: 1000n },
-				m,
-			),
-			(m) => appendTransactionMessageInstruction(instruction, m),
-		);
-		const result = svm.sendTransaction(await signTransactionMessageWithSigners(message));
+		const { failed, error, meta } = await sendTransaction(svm, payer, instruction);
 		svm.expireBlockhash();
-		const failed = result.constructor.name === "FailedTransactionMetadata";
-		const meta = failed ? result.meta() : result;
 		const units = Number(meta.computeUnitsConsumed());
-		const error = failed ? result.err().toString() : "";
 		const passed = expected === null ? !failed : failed && error.includes(expected);
 		console.log(`[${label}] ${step}: ${failed ? error : "ok"}, ${units} CU${passed ? "" : "  <-- FAILED"}`);
 		if (!passed) {
@@ -340,7 +297,7 @@ await scenario("constraints", async (t) => {
 		programAddress: TOKEN,
 		space: 165n,
 	});
-	const stranger = (await createKeyPairSignerFromPrivateKeyBytes(new Uint8Array(32).fill(9))).address;
+	const stranger = (await keypair(9)).address;
 	t.svm.setAccount({
 		address: stranger,
 		data: tokenData(t.mintB, t.maker.address, 0),

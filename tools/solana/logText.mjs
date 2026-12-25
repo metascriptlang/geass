@@ -1,14 +1,4 @@
-import {
-	createKeyPairSignerFromPrivateKeyBytes,
-	createTransactionMessage,
-	appendTransactionMessageInstruction,
-	lamports,
-	pipe,
-	setTransactionMessageFeePayerSigner,
-	setTransactionMessageLifetimeUsingBlockhash,
-	signTransactionMessageWithSigners,
-} from "@solana/kit";
-import { LiteSVM } from "litesvm";
+import { check, finish, openProgram, sendTransaction } from "./svm.mjs";
 
 const [programPath] = process.argv.slice(2);
 if (!programPath) {
@@ -16,31 +6,13 @@ if (!programPath) {
 	process.exit(2);
 }
 
-const svm = new LiteSVM();
-const program = (await createKeyPairSignerFromPrivateKeyBytes(new Uint8Array(32).fill(9))).address;
-svm.addProgramFromFile(program, programPath);
-const payer = await createKeyPairSignerFromPrivateKeyBytes(new Uint8Array(32).fill(1));
-svm.airdrop(payer.address, lamports(10_000_000_000n));
-
-let failures = 0;
-function check(what, condition) {
-	console.log(`${what}: ${condition ? "ok" : "FAILED"}`);
-	if (!condition) failures++;
-}
+const { svm, program, payer } = await openProgram(programPath);
 
 async function run(bytes) {
-	const message = pipe(
-		createTransactionMessage({ version: 0 }),
-		(m) => setTransactionMessageFeePayerSigner(payer, m),
-		(m) => setTransactionMessageLifetimeUsingBlockhash({ blockhash: svm.latestBlockhash(), lastValidBlockHeight: 1000n }, m),
-		(m) => appendTransactionMessageInstruction({ programAddress: program, accounts: [], data: Uint8Array.from(bytes) }, m),
-	);
-	const result = svm.sendTransaction(await signTransactionMessageWithSigners(message));
+	const { failed, error, meta } = await sendTransaction(svm, payer, { programAddress: program, accounts: [], data: Uint8Array.from(bytes) });
 	svm.expireBlockhash();
-	const failed = result.constructor.name === "FailedTransactionMetadata";
-	const meta = failed ? result.meta() : result;
 	const logs = meta.logs().filter((l) => l.startsWith("Program log:") || l.startsWith("Program data:"));
-	return { ok: !failed, error: failed ? result.err().toString() : "", logs };
+	return { ok: !failed, error, logs };
 }
 
 const text = (s) => [...Buffer.from(s)];
@@ -70,8 +42,4 @@ for (const [name, body] of malformed) {
 	check(`[${name}] the bytes are logged as a Program data line`, outcome.logs.length === 1 && outcome.logs[0] === `Program data: ${Buffer.from(body).toString("base64")}`);
 }
 
-if (failures > 0) {
-	console.log(`${failures} FAILED`);
-	process.exit(1);
-}
-console.log("all ok");
+finish("all ok");

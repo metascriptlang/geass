@@ -1,28 +1,12 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { FeatureSet } from "litesvm";
-import { address, getAddressEncoder, getBase58Encoder, getProgramDerivedAddress, lamports } from "@solana/kit";
+import { getAddressEncoder, getBase58Encoder, getProgramDerivedAddress, lamports } from "@solana/kit";
+import { SYSTEM, concat, u64 } from "./svm.mjs";
 
-export const SYSTEM = address("11111111111111111111111111111111");
 export const encoder = getAddressEncoder();
 const base58 = getBase58Encoder();
 const features = JSON.parse(readFileSync(new URL("./mainnetInactiveFeatures.json", import.meta.url), "utf8"));
-
-export function u64(value) {
-	const bytes = new Uint8Array(8);
-	new DataView(bytes.buffer).setBigUint64(0, BigInt(value), true);
-	return bytes;
-}
-
-export function concat(...parts) {
-	const out = new Uint8Array(parts.reduce((total, part) => total + part.length, 0));
-	let offset = 0;
-	for (const part of parts) {
-		out.set(part, offset);
-		offset += part.length;
-	}
-	return out;
-}
 
 export const anchorTag = (name) => new Uint8Array(createHash("sha256").update("global:" + name).digest().subarray(0, 8));
 export const byteTag = (n) => new Uint8Array([n]);

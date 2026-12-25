@@ -1,17 +1,6 @@
-import {
-	AccountRole,
-	address,
-	appendTransactionMessageInstruction,
-	createKeyPairSignerFromPrivateKeyBytes,
-	createTransactionMessage,
-	getAddressEncoder,
-	lamports,
-	pipe,
-	setTransactionMessageFeePayerSigner,
-	setTransactionMessageLifetimeUsingBlockhash,
-	signTransactionMessageWithSigners,
-} from "@solana/kit";
+import { AccountRole, address, getAddressEncoder, lamports } from "@solana/kit";
 import { LiteSVM } from "litesvm";
+import { TOKEN, check, concat, finish, keypair, sendTransaction, u64 } from "./svm.mjs";
 
 const [programPath] = process.argv.slice(2);
 if (!programPath) {
@@ -19,7 +8,6 @@ if (!programPath) {
 	process.exit(2);
 }
 
-const TOKEN = address("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
 const TOKEN_2022 = address("TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb");
 const encoder = getAddressEncoder();
 const OP = { mint: 0, interfaceMint: 1, tokenAccount: 2, interfaceTokenAccount: 3, transferLegacy: 4, transferInterface: 5 };
@@ -29,7 +17,6 @@ const UNSUPPORTED = 4200;
 const MINT_LENGTH = { 1: 108, 3: 32, 4: 65, 6: 1, 9: 0, 10: 52, 12: 32, 14: 64, 16: 96, 18: 64, 19: 80, 20: 64, 21: 80, 22: 64, 23: 72, 24: 130, 25: 56, 26: 33 };
 const ACCOUNT_LENGTH = { 2: 8, 5: 295, 7: 0, 8: 1, 11: 1, 13: 0, 15: 1, 17: 8, 27: 0 };
 
-const keypair = (seed) => createKeyPairSignerFromPrivateKeyBytes(new Uint8Array(32).fill(seed));
 const program = (await keypair(9)).address;
 const payer = await keypair(1);
 const owner = await keypair(2);
@@ -38,22 +25,6 @@ function u16(value) {
 	const bytes = new Uint8Array(2);
 	new DataView(bytes.buffer).setUint16(0, value, true);
 	return bytes;
-}
-
-function u64(value) {
-	const bytes = new Uint8Array(8);
-	new DataView(bytes.buffer).setBigUint64(0, BigInt(value), true);
-	return bytes;
-}
-
-function concat(...parts) {
-	const out = new Uint8Array(parts.reduce((total, part) => total + part.length, 0));
-	let offset = 0;
-	for (const part of parts) {
-		out.set(part, offset);
-		offset += part.length;
-	}
-	return out;
 }
 
 function table(kinds, lengths, fill = {}) {
@@ -93,12 +64,6 @@ function accountData(mint, holder, amount, kinds = [], fill = {}) {
 	return data;
 }
 
-let failures = 0;
-function check(what, condition) {
-	console.log(`${what}: ${condition ? "ok" : "FAILED"}`);
-	if (!condition) failures++;
-}
-
 async function world() {
 	const svm = new LiteSVM();
 	svm.addProgramFromFile(program, programPath);
@@ -124,18 +89,11 @@ async function world() {
 			role: signer ? (writable ? AccountRole.WRITABLE_SIGNER : AccountRole.READONLY_SIGNER) : (writable ? AccountRole.WRITABLE : AccountRole.READONLY),
 			...(signer ? { signer: signers.get(key) } : {}),
 		}));
-		const message = pipe(
-			createTransactionMessage({ version: 0 }),
-			(m) => setTransactionMessageFeePayerSigner(payer, m),
-			(m) => setTransactionMessageLifetimeUsingBlockhash({ blockhash: svm.latestBlockhash(), lastValidBlockHeight: 1000n }, m),
-			(m) => appendTransactionMessageInstruction({ programAddress, accounts, data }, m),
-		);
-		const result = svm.sendTransaction(await signTransactionMessageWithSigners(message));
+		const { failed, error, meta } = await sendTransaction(svm, payer, { programAddress, accounts, data });
 		svm.expireBlockhash();
-		if (result.constructor.name !== "FailedTransactionMetadata") return { code: 0, units: Number(result.computeUnitsConsumed()) };
-		const text = result.err().toString();
-		const code = /code: (\d+)/.exec(text);
-		return { code: code ? Number(code[1]) : text };
+		if (!failed) return { code: 0, units: Number(meta.computeUnitsConsumed()) };
+		const code = /code: (\d+)/.exec(error);
+		return { code: code ? Number(code[1]) : error };
 	};
 	const verify = (op, key) => send(program, [[key, false]], Uint8Array.of(op)).then((r) => r.code);
 	const units = (op, key) => send(program, [[key, false]], Uint8Array.of(op)).then((r) => r.units);
@@ -244,8 +202,4 @@ const emptied = await w.put(mintData([3], 0, { 3: encoder.encode(owner.address) 
 const closedEmpty = await w.send(TOKEN_2022, [[emptied, true], [payer.address, true], [owner.address, false, true]], Uint8Array.of(9));
 check("and closes one whose supply is zero", closedEmpty.code === 0 && !w.svm.getAccount(emptied).exists);
 
-if (failures > 0) {
-	console.error(`${failures} check(s) failed`);
-	process.exit(1);
-}
-console.log("token interface types against the real token programs: every check passed");
+finish("token interface types against the real token programs: every check passed");

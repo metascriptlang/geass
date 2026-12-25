@@ -1,16 +1,6 @@
-import {
-	AccountRole,
-	appendTransactionMessageInstruction,
-	createKeyPairSignerFromPrivateKeyBytes,
-	createTransactionMessage,
-	getAddressDecoder,
-	lamports,
-	pipe,
-	setTransactionMessageFeePayerSigner,
-	setTransactionMessageLifetimeUsingBlockhash,
-	signTransactionMessageWithSigners,
-} from "@solana/kit";
+import { AccountRole, getAddressDecoder, lamports } from "@solana/kit";
 import { LiteSVM } from "litesvm";
+import { check, finish, keypair, sendTransaction } from "./svm.mjs";
 
 const [limitedPath, defaultPath] = process.argv.slice(2);
 if (!limitedPath || !defaultPath) {
@@ -19,11 +9,11 @@ if (!limitedPath || !defaultPath) {
 }
 
 const svm = new LiteSVM();
-const limited = (await createKeyPairSignerFromPrivateKeyBytes(new Uint8Array(32).fill(9))).address;
-const unlimited = (await createKeyPairSignerFromPrivateKeyBytes(new Uint8Array(32).fill(8))).address;
+const limited = (await keypair(9)).address;
+const unlimited = (await keypair(8)).address;
 svm.addProgramFromFile(limited, limitedPath);
 svm.addProgramFromFile(unlimited, defaultPath);
-const payer = await createKeyPairSignerFromPrivateKeyBytes(new Uint8Array(32).fill(1));
+const payer = await keypair(1);
 svm.airdrop(payer.address, lamports(10_000_000_000n));
 
 const keyOf = (index) => {
@@ -32,24 +22,10 @@ const keyOf = (index) => {
 	return getAddressDecoder().decode(bytes);
 };
 
-let failures = 0;
-function check(what, condition) {
-	console.log(`${what}: ${condition ? "ok" : "FAILED"}`);
-	if (!condition) failures++;
-}
-
 async function run(program, order) {
 	const accounts = order.map((index) => ({ address: keyOf(index), role: AccountRole.READONLY }));
-	const message = pipe(
-		createTransactionMessage({ version: 0 }),
-		(m) => setTransactionMessageFeePayerSigner(payer, m),
-		(m) => setTransactionMessageLifetimeUsingBlockhash({ blockhash: svm.latestBlockhash(), lastValidBlockHeight: 1000n }, m),
-		(m) => appendTransactionMessageInstruction({ programAddress: program, accounts, data: new Uint8Array([42]) }, m),
-	);
-	const result = svm.sendTransaction(await signTransactionMessageWithSigners(message));
+	const { failed, meta } = await sendTransaction(svm, payer, { programAddress: program, accounts, data: new Uint8Array([42]) });
 	svm.expireBlockhash();
-	const failed = result.constructor.name === "FailedTransactionMetadata";
-	const meta = failed ? result.meta() : result;
 	const logged = meta.logs().filter((l) => l.startsWith("Program log: ")).map((l) => BigInt(l.split(", ").pop()));
 	return { ok: !failed, logged, logs: meta.logs() };
 }
@@ -67,8 +43,4 @@ for (const [what, program, order, kept] of [
 		outcome.logged.join() === want.join());
 }
 
-if (failures > 0) {
-	console.log(`${failures} FAILED`);
-	process.exit(1);
-}
-console.log("all ok");
+finish("all ok");

@@ -1,22 +1,10 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { LiteSVM } from "litesvm";
-import {
-	AccountRole,
-	address,
-	getAddressDecoder,
-	getAddressEncoder,
-	appendTransactionMessageInstruction,
-	createKeyPairSignerFromPrivateKeyBytes,
-	createTransactionMessage,
-	lamports,
-	pipe,
-	setTransactionMessageFeePayerSigner,
-	setTransactionMessageLifetimeUsingBlockhash,
-	signTransactionMessageWithSigners,
-} from "@solana/kit";
-import { SUITES, SYSTEM, mainnetFeatures } from "./anchorSuites.mjs";
+import { AccountRole, address, getAddressDecoder, getAddressEncoder, lamports } from "@solana/kit";
+import { SUITES, mainnetFeatures } from "./anchorSuites.mjs";
 import { onCurve, hashAt } from "./onCurve.mjs";
+import { SYSTEM, keypair, sendTransaction } from "./svm.mjs";
 
 function accountSnapshot(svm, keys) {
 	return keys.map(key => {
@@ -60,11 +48,11 @@ for (const variant of variants) {
 		const svm = new LiteSVM().withFeatureSet(mainnetFeatures()).withBuiltins().withSysvars().withDefaultPrograms();
 		const programId = address(suite.programId);
 		const callee = fault === "wrong-program-id"
-			? (await createKeyPairSignerFromPrivateKeyBytes(new Uint8Array(32).fill(91))).address
+			? (await keypair(91)).address
 			: programId;
 		svm.addProgramFromFile(programId, variant.path);
 		if (callee !== programId) svm.addProgramFromFile(callee, variant.path);
-		const payer = await createKeyPairSignerFromPrivateKeyBytes(new Uint8Array(32).fill(11));
+		const payer = await keypair(11);
 		svm.airdrop(payer.address, lamports(10_000_000_000n));
 		const signers = new Map([[payer.address, payer]]);
 		const ctx = {
@@ -73,7 +61,7 @@ for (const variant of variants) {
 			payer,
 			meta: (account, signer, writable) => ({ account, signer, writable }),
 			async signer(seed) {
-				const signer = await createKeyPairSignerFromPrivateKeyBytes(new Uint8Array(32).fill(seed));
+				const signer = await keypair(seed);
 				if (!signers.has(signer.address)) {
 					signers.set(signer.address, signer);
 					svm.airdrop(signer.address, lamports(10_000_000n));
@@ -175,19 +163,11 @@ for (const variant of variants) {
 			})),
 			data,
 		};
-		const message = pipe(
-			createTransactionMessage({ version: 0 }),
-			(m) => setTransactionMessageFeePayerSigner(payer, m),
-			(m) => setTransactionMessageLifetimeUsingBlockhash({ blockhash: svm.latestBlockhash(), lastValidBlockHeight: 1000n }, m),
-			(m) => appendTransactionMessageInstruction(instruction, m),
-		);
-		const result = svm.sendTransaction(await signTransactionMessageWithSigners(message));
-		const failed = result.constructor.name === "FailedTransactionMetadata";
-		const meta = failed ? result.meta() : result;
+		const { failed, error, meta } = await sendTransaction(svm, payer, instruction);
 		if (fault) {
 			const unchanged = JSON.stringify(before) === JSON.stringify(accountSnapshot(svm, watched));
 			refusals.push({ instruction: kase.name, fault, refused: failed, unchanged,
-				cu: Number(meta.computeUnitsConsumed()), error: failed ? result.err().toString() : null });
+				cu: Number(meta.computeUnitsConsumed()), error: failed ? error : null });
 			if (!failed || !unchanged) {
 				console.log(`FAIL ${variant.suite}:${variant.label} ${kase.name}/${fault}: refused=${failed} unchanged=${unchanged}`);
 				failures++;
@@ -213,7 +193,7 @@ for (const variant of variants) {
 			}
 		}
 		if (failed) {
-			console.log(`FAIL ${variant.suite}:${variant.label} ${kase.name}: ${result.err().toString()}`);
+			console.log(`FAIL ${variant.suite}:${variant.label} ${kase.name}: ${error}`);
 			console.log(meta.logs().join("\n"));
 			failures++;
 		}

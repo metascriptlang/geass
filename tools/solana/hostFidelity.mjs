@@ -2,21 +2,16 @@ import { createHash } from "node:crypto";
 import {
 	AccountRole,
 	address,
-	appendTransactionMessageInstruction,
 	createKeyPairSignerFromPrivateKeyBytes,
-	createTransactionMessage,
 	getAddressDecoder,
 	getAddressEncoder,
 	getCompiledTransactionMessageDecoder,
 	lamports,
-	pipe,
-	setTransactionMessageFeePayerSigner,
-	setTransactionMessageLifetimeUsingBlockhash,
-	signTransactionMessageWithSigners,
 } from "@solana/kit";
 import { LiteSVM } from "litesvm";
 import { mainnetFeatures } from "./anchorSuites.mjs";
 import { onCurve } from "./onCurve.mjs";
+import { SYSTEM, concat, outcome, signedTransaction, u64 } from "./svm.mjs";
 
 const [programPath] = process.argv.slice(2);
 if (!programPath) {
@@ -24,7 +19,6 @@ if (!programPath) {
 	process.exit(2);
 }
 
-const SYSTEM = address("11111111111111111111111111111111");
 const OP = {
 	nothing: 0, overlappingCopy: 1, returnData: 2, logBytes: 3, logAccountData: 4, createAddress: 5, findAddress: 6,
 	validatePoint: 7, forward: 8, forwardAndCarryOn: 9, steps: 10,
@@ -56,22 +50,6 @@ function u32(value) {
 	const bytes = new Uint8Array(4);
 	new DataView(bytes.buffer).setUint32(0, value, true);
 	return bytes;
-}
-
-function u64(value) {
-	const bytes = new Uint8Array(8);
-	new DataView(bytes.buffer).setBigUint64(0, BigInt(value), true);
-	return bytes;
-}
-
-function concat(...parts) {
-	const out = new Uint8Array(parts.reduce((total, part) => total + part.length, 0));
-	let offset = 0;
-	for (const part of parts) {
-		out.set(part, offset);
-		offset += part.length;
-	}
-	return out;
 }
 
 const step = {
@@ -147,26 +125,14 @@ async function scenario(label, features, body) {
 				: (entry.writable ? AccountRole.WRITABLE : AccountRole.READONLY),
 			...(entry.signer ? { signer: signers.get(entry.address) } : {}),
 		}));
-		const message = pipe(
-			createTransactionMessage({ version: 0 }),
-			(m) => setTransactionMessageFeePayerSigner(payer, m),
-			(m) => setTransactionMessageLifetimeUsingBlockhash(
-				{ blockhash: svm.latestBlockhash(), lastValidBlockHeight: 1000n },
-				m,
-			),
-			(m) => Array.from({ length: leading }).reduce((built) => appendTransactionMessageInstruction(
-				{ programAddress: program, accounts: [], data: new Uint8Array([OP.nothing]) }, built), m),
-			(m) => appendTransactionMessageInstruction({ programAddress: program, accounts, data }, m),
-		);
-		const signed = await signTransactionMessageWithSigners(message);
+		const idle = Array.from({ length: leading }, () => ({ programAddress: program, accounts: [], data: new Uint8Array([OP.nothing]) }));
+		const signed = await signedTransaction(svm, payer, ...idle, { programAddress: program, accounts, data });
 		const keys = getCompiledTransactionMessageDecoder().decode(signed.messageBytes).staticAccounts;
-		const result = svm.sendTransaction(signed);
+		const { failed, error: raw, meta: ran } = outcome(svm.sendTransaction(signed));
 		svm.expireBlockhash();
-		const failed = result.constructor.name === "FailedTransactionMetadata";
-		const logs = (failed ? result.meta() : result).logs();
+		const logs = ran.logs();
 		const refusedBy = logs.filter((line) => / failed: /.test(line)).map((line) => line.split(" ")[1])[0] ?? "";
 		const values = logs.map((line) => LOGGED.exec(line)).filter((entry) => entry !== null).map((entry) => BigInt(`0x${entry[1]}`));
-		const raw = failed ? result.err().toString() : "";
 		const error = failed
 			? raw.replace(/^TransactionErrorInstructionError \{ index: \d+, error: /, "")
 				.replace("InstructionErrorCustom { code: ", "custom ").replaceAll(" }", "")
@@ -183,7 +149,7 @@ async function scenario(label, features, body) {
 		return {
 			failed, logs, values, raw,
 			blamed: blamed === null ? null : keys[Number(blamed[1])],
-			returned: (failed ? result.meta() : result).returnData().data(),
+			returned: ran.returnData().data(),
 		};
 	}
 

@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { FeatureSet, LiteSVM } from "litesvm";
-import { AccountRole, address, appendTransactionMessageInstruction, createKeyPairSignerFromPrivateKeyBytes, createTransactionMessage, getBase58Encoder, lamports, pipe, setTransactionMessageFeePayerSigner, setTransactionMessageLifetimeUsingBlockhash, signTransactionMessageWithSigners } from "@solana/kit";
+import { AccountRole, address, getBase58Encoder, lamports } from "@solana/kit";
+import { keypair, signedTransaction } from "./svm.mjs";
 const base58 = getBase58Encoder();
 const features = JSON.parse(readFileSync(new URL("./mainnetInactiveFeatures.json", import.meta.url), "utf8"));
 const tag = (p, n) => new Uint8Array(createHash("sha256").update(p + n).digest().subarray(0, 8));
@@ -10,11 +11,10 @@ const petKey = address("Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS");
 const set = FeatureSet.allEnabled(); for (const id of features.inactive) set.deactivate(new Uint8Array(base58.encode(id)));
 const svm = new LiteSVM().withFeatureSet(set).withBuiltins().withSysvars().withDefaultPrograms();
 svm.addProgramFromFile(programId, process.argv[2]);
-const payer = await createKeyPairSignerFromPrivateKeyBytes(new Uint8Array(32).fill(11));
+const payer = await keypair(11);
 svm.airdrop(payer.address, lamports(10_000_000_000n));
 const ix = { programAddress: programId, accounts: [{ address: petKey, role: AccountRole.READONLY }], data: tag("global:", "read") };
-const msg = pipe(createTransactionMessage({ version: 0 }), (m) => setTransactionMessageFeePayerSigner(payer, m), (m) => setTransactionMessageLifetimeUsingBlockhash({ blockhash: svm.latestBlockhash(), lastValidBlockHeight: 1000n }, m), (m) => appendTransactionMessageInstruction(ix, m));
-const tx = await signTransactionMessageWithSigners(msg);
+const tx = await signedTransaction(svm, payer, ix);
 let checked = 0;
 let maxValidCu = 0n;
 function verify(data, expected, label) {

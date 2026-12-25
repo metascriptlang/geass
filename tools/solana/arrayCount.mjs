@@ -1,15 +1,4 @@
-import {
-	address,
-	appendTransactionMessageInstruction,
-	createKeyPairSignerFromPrivateKeyBytes,
-	createTransactionMessage,
-	lamports,
-	pipe,
-	setTransactionMessageFeePayerSigner,
-	setTransactionMessageLifetimeUsingBlockhash,
-	signTransactionMessageWithSigners,
-} from "@solana/kit";
-import { LiteSVM } from "litesvm";
+import { check, finish, openProgram, sendTransaction } from "./svm.mjs";
 
 const [programPath] = process.argv.slice(2);
 if (!programPath) {
@@ -17,17 +6,7 @@ if (!programPath) {
 	process.exit(2);
 }
 
-const svm = new LiteSVM();
-const program = (await createKeyPairSignerFromPrivateKeyBytes(new Uint8Array(32).fill(9))).address;
-svm.addProgramFromFile(program, programPath);
-const payer = await createKeyPairSignerFromPrivateKeyBytes(new Uint8Array(32).fill(1));
-svm.airdrop(payer.address, lamports(10_000_000_000n));
-
-let failures = 0;
-function check(what, condition) {
-	console.log(`${what}: ${condition ? "ok" : "FAILED"}`);
-	if (!condition) failures++;
-}
+const { svm, program, payer } = await openProgram(programPath);
 
 async function run(op, count, at) {
 	const data = new Uint8Array(17);
@@ -35,17 +14,9 @@ async function run(op, count, at) {
 	data[0] = op;
 	view.setBigUint64(1, BigInt.asUintN(64, count), true);
 	view.setBigUint64(9, BigInt.asUintN(64, at), true);
-	const message = pipe(
-		createTransactionMessage({ version: 0 }),
-		(m) => setTransactionMessageFeePayerSigner(payer, m),
-		(m) => setTransactionMessageLifetimeUsingBlockhash({ blockhash: svm.latestBlockhash(), lastValidBlockHeight: 1000n }, m),
-		(m) => appendTransactionMessageInstruction({ programAddress: program, accounts: [], data }, m),
-	);
-	const result = svm.sendTransaction(await signTransactionMessageWithSigners(message));
+	const { failed, error, meta } = await sendTransaction(svm, payer, { programAddress: program, accounts: [], data });
 	svm.expireBlockhash();
-	const failed = result.constructor.name === "FailedTransactionMetadata";
-	const meta = failed ? result.meta() : result;
-	return { ok: !failed, error: failed ? result.err().toString() : "", logs: meta.logs() };
+	return { ok: !failed, error, logs: meta.logs() };
 }
 
 const TWO_62 = 2n ** 62n;
@@ -68,8 +39,4 @@ for (const [name, op] of [["uint64", 0], ["uint8", 1]]) {
 	}
 }
 
-if (failures > 0) {
-	console.log(`${failures} FAILED`);
-	process.exit(1);
-}
-console.log("all ok");
+finish("all ok");

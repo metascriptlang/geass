@@ -1,19 +1,8 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import {
-	AccountRole,
-	address,
-	appendTransactionMessageInstruction,
-	createKeyPairSignerFromPrivateKeyBytes,
-	createTransactionMessage,
-	getAddressEncoder,
-	lamports,
-	pipe,
-	setTransactionMessageFeePayerSigner,
-	setTransactionMessageLifetimeUsingBlockhash,
-	signTransactionMessageWithSigners,
-} from "@solana/kit";
-import { Clock, LiteSVM } from "litesvm";
+import { AccountRole, address, getAddressEncoder } from "@solana/kit";
+import { Clock } from "litesvm";
+import { check, finish, keypair, openProgram, sendTransaction } from "./svm.mjs";
 
 const [programPath] = process.argv.slice(2);
 if (!programPath) {
@@ -35,16 +24,10 @@ const SUMS = {
 };
 const LOGGED = /^Program log: 0x[0-9a-f]+, 0x[0-9a-f]+, 0x[0-9a-f]+, 0x[0-9a-f]+, 0x([0-9a-f]+)$/;
 
-const svm = new LiteSVM();
-const program = (await createKeyPairSignerFromPrivateKeyBytes(new Uint8Array(32).fill(9))).address;
-svm.addProgramFromFile(program, programPath);
-const payer = await createKeyPairSignerFromPrivateKeyBytes(new Uint8Array(32).fill(1));
-svm.airdrop(payer.address, lamports(10_000_000_000n));
+const { svm, program, payer } = await openProgram(programPath);
 const budget = new Uint8Array(5);
 budget[0] = 2;
 new DataView(budget.buffer).setUint32(1, BUDGET, true);
-
-let failures = 0;
 
 function sum(count, term) {
 	let total = 0n;
@@ -52,31 +35,17 @@ function sum(count, term) {
 	return total & MASK;
 }
 
-function check(what, condition) {
-	console.log(`${what}: ${condition ? "ok" : "FAILED"}`);
-	if (!condition) failures++;
-}
-
 check("the host simulator says the same thing",
 	readFileSync(new URL("../../solana/simulatorContext.ms", import.meta.url), "utf8")
 		.includes("the 32 KiB program heap is exhausted (asked ${size} more bytes at ${position})"));
 
 async function run(op, count, accounts = [program]) {
-	const message = pipe(
-		createTransactionMessage({ version: 0 }),
-		(m) => setTransactionMessageFeePayerSigner(payer, m),
-		(m) => setTransactionMessageLifetimeUsingBlockhash({ blockhash: svm.latestBlockhash(), lastValidBlockHeight: 1000n }, m),
-		(m) => appendTransactionMessageInstruction({ programAddress: address("ComputeBudget111111111111111111111111111111"), accounts: [], data: budget }, m),
-		(m) => appendTransactionMessageInstruction({
-			programAddress: program,
-			accounts: accounts.map((key) => ({ address: key, role: AccountRole.READONLY })),
-			data: new Uint8Array([op, count & 0xff, count >> 8]),
-		}, m),
-	);
-	const result = svm.sendTransaction(await signTransactionMessageWithSigners(message));
+	const { failed, error, meta } = await sendTransaction(svm, payer, { programAddress: address("ComputeBudget111111111111111111111111111111"), accounts: [], data: budget }, {
+		programAddress: program,
+		accounts: accounts.map((key) => ({ address: key, role: AccountRole.READONLY })),
+		data: new Uint8Array([op, count & 0xff, count >> 8]),
+	});
 	svm.expireBlockhash();
-	const failed = result.constructor.name === "FailedTransactionMetadata";
-	const meta = failed ? result.meta() : result;
 	const logs = meta.logs();
 	const named = logs.map((line) => NAMED.exec(line)).find((found) => found !== undefined && found !== null) ?? null;
 	const found = logs.map((line) => LOGGED.exec(line)).filter((entry) => entry !== null);
@@ -85,7 +54,7 @@ async function run(op, count, accounts = [program]) {
 		first: found.length === 0 ? null : BigInt(`0x${found[0][1]}`),
 		values: found.map((entry) => BigInt(`0x${entry[1]}`)),
 		ok: !failed,
-		error: failed ? result.err().toString() : "",
+		error,
 		units: Number(meta.computeUnitsConsumed()),
 		logs,
 		named,
@@ -118,7 +87,7 @@ function namedFailure(label, outcome) {
 {
 	const name = "account table";
 	const others = [];
-	for (let seed = 0; seed < 30; seed++) others.push((await createKeyPairSignerFromPrivateKeyBytes(new Uint8Array(32).fill(100 + seed))).address);
+	for (let seed = 0; seed < 30; seed++) others.push((await keypair(100 + seed)).address);
 	const listOf = (total) => Array.from({ length: total }, (_, at) => (at === 0 ? program : others[(at - 1) % others.length]));
 	const single = await run(OPS.request, 0);
 	check(`[${name}] one account runs and logs the heap position ${single.value}`, single.ok && single.value !== null);
@@ -310,5 +279,4 @@ for (const count of [1, 8, 4096]) {
 	}
 }
 
-console.log(failures === 0 ? "heap exhaustion: every check passed" : `heap exhaustion: ${failures} check(s) FAILED`);
-process.exit(failures === 0 ? 0 : 1);
+finish("heap exhaustion: every check passed");

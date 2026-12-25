@@ -2,19 +2,13 @@ import { createHash } from "node:crypto";
 import {
 	AccountRole,
 	address,
-	appendTransactionMessageInstruction,
-	createKeyPairSignerFromPrivateKeyBytes,
-	createTransactionMessage,
 	getAddressDecoder,
 	getAddressEncoder,
 	getProgramDerivedAddress,
 	lamports,
-	pipe,
-	setTransactionMessageFeePayerSigner,
-	setTransactionMessageLifetimeUsingBlockhash,
-	signTransactionMessageWithSigners,
 } from "@solana/kit";
 import { LiteSVM } from "litesvm";
+import { SYSTEM, TOKEN, check, concat, finish, keypair, sendTransaction, u64 } from "./svm.mjs";
 
 const [programPath, controlPath] = process.argv.slice(2);
 if (!programPath) {
@@ -22,9 +16,7 @@ if (!programPath) {
 	process.exit(2);
 }
 
-const SYSTEM = address("11111111111111111111111111111111");
 const DELEGATION = address("DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh");
-const TOKEN = address("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
 const FEW = 8;
 const encoder = getAddressEncoder();
 const decoder = getAddressDecoder();
@@ -94,22 +86,6 @@ const BASELINE = {
 	"accounts<7 fields>, no @address": 757,
 };
 
-function u64(value) {
-	const bytes = new Uint8Array(8);
-	new DataView(bytes.buffer).setBigUint64(0, BigInt(value), true);
-	return bytes;
-}
-
-function concat(...parts) {
-	const out = new Uint8Array(parts.reduce((total, part) => total + part.length, 0));
-	let offset = 0;
-	for (const part of parts) {
-		out.set(part, offset);
-		offset += part.length;
-	}
-	return out;
-}
-
 function discriminator(preimage) {
 	return new Uint8Array(createHash("sha256").update(preimage).digest().subarray(0, 8));
 }
@@ -137,12 +113,11 @@ const tokenAccountData = () => {
 	return data;
 };
 
-const signerOf = (seed) => createKeyPairSignerFromPrivateKeyBytes(new Uint8Array(32).fill(seed));
-const programSigner = await signerOf(7);
-const payer = await signerOf(1);
-const fresh = await signerOf(6);
-const stranger = (await signerOf(9)).address;
-const peekKey = (await signerOf(5)).address;
+const programSigner = await keypair(7);
+const payer = await keypair(1);
+const fresh = await keypair(6);
+const stranger = (await keypair(9)).address;
+const peekKey = (await keypair(5)).address;
 const derive = async (...seeds) => getProgramDerivedAddress({ programAddress: programSigner.address, seeds });
 const [petKey, petBump] = await derive("pet", encoder.encode(payer.address));
 const [targetKey] = await derive("new", encoder.encode(payer.address));
@@ -164,8 +139,8 @@ async function run(path, op, setup = {}) {
 		programAddress: owner,
 		space: BigInt(data.length),
 	});
-	const mintAt = (await signerOf(10)).address;
-	const tokenAt = (await signerOf(11)).address;
+	const mintAt = (await keypair(10)).address;
+	const tokenAt = (await keypair(11)).address;
 	put(mintAt, setup.mintOwner ?? TOKEN, setup.mintData ?? mintData());
 	put(tokenAt, setup.tokenOwner ?? TOKEN, setup.tokenData ?? tokenAccountData());
 	const pet = setup.pet ?? {};
@@ -186,28 +161,14 @@ async function run(path, op, setup = {}) {
 		{ address: mintAt, role: AccountRole.READONLY },
 		{ address: tokenAt, role: AccountRole.WRITABLE },
 	];
-	const message = pipe(
-		createTransactionMessage({ version: 0 }),
-		(m) => setTransactionMessageFeePayerSigner(payer, m),
-		(m) => setTransactionMessageLifetimeUsingBlockhash({ blockhash: svm.latestBlockhash(), lastValidBlockHeight: 1000n }, m),
-		(m) => appendTransactionMessageInstruction({ programAddress: programSigner.address, accounts, data }, m),
-	);
-	const result = svm.sendTransaction(await signTransactionMessageWithSigners(message));
-	const failed = result.constructor.name === "FailedTransactionMetadata";
-	const meta = failed ? result.meta() : result;
+	const { failed, error, meta } = await sendTransaction(svm, payer, { programAddress: programSigner.address, accounts, data });
 	return {
 		ok: !failed,
-		error: failed ? result.err().toString() : "",
+		error,
 		units: Number(meta.computeUnitsConsumed()),
 		logs: meta.logs(),
 		svm,
 	};
-}
-
-let failures = 0;
-function check(what, condition) {
-	console.log(`${what}: ${condition ? "ok" : "FAILED"}`);
-	if (!condition) failures++;
 }
 
 const DECORATED = new Set(OPS.filter(([name]) => name.startsWith("accounts<") && name !== "accounts<Everything>").map(([, op]) => op));
@@ -314,8 +275,4 @@ await refuses("instruction<T>: a discriminator no member has", 14, { prefix: dis
 	check("close: the account is emptied", !stored.exists || stored.lamports === 0n);
 }
 
-if (failures > 0) {
-	console.error(`checkCost: ${failures} check(s) failed`);
-	process.exit(1);
-}
-console.log("checkCost: every op ran, every refusal kept its code");
+finish("checkCost: every op ran, every refusal kept its code");

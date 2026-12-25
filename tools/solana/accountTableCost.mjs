@@ -6,20 +6,15 @@ import { fileURLToPath } from "node:url";
 import {
 	AccountRole,
 	address,
-	appendTransactionMessageInstruction,
 	createKeyPairSignerFromPrivateKeyBytes,
-	createTransactionMessage,
 	getAddressDecoder,
 	getAddressEncoder,
 	getProgramDerivedAddress,
 	lamports,
-	pipe,
-	setTransactionMessageFeePayerSigner,
-	setTransactionMessageLifetimeUsingBlockhash,
-	signTransactionMessageWithSigners,
 } from "@solana/kit";
 import { LiteSVM } from "litesvm";
 import { DATA, hibernalShapes } from "./accountTableShapes.mjs";
+import { ASSOCIATED, SYSTEM, TOKEN, sendTransaction } from "./svm.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
@@ -50,9 +45,6 @@ if (form === "std" || form === "chain") {
 const TOOLS = `${process.env.HOME}/.cache/solana/v1.57/platform-tools/llvm/bin`;
 const encoder = getAddressEncoder();
 const decoder = getAddressDecoder();
-const SYSTEM = address("11111111111111111111111111111111");
-const TOKEN = address("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
-const ASSOCIATED = address("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
 const DELEGATION = address("DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh");
 
 const sha = (text) => new Uint8Array(createHash("sha256").update(text).digest());
@@ -368,7 +360,6 @@ function statementsOf(shape, datas) {
 	return { consts, body: text };
 }
 
-
 function programSource(shapes, datas, extra = "") {
 	const userKeys = Object.entries(USER_KEYS).map(([name, key]) => `export function ${name}(this typeof Pubkey): Pubkey {
 	return @comptime { return pubkeyOf("${key}"); };
@@ -651,20 +642,12 @@ async function runOp(path, shape, datas, op, mutate, drop = 0) {
 	}
 	const data = new Uint8Array(9);
 	data[8] = op;
-	const message = pipe(
-		createTransactionMessage({ version: 0 }),
-		(m) => setTransactionMessageFeePayerSigner(payer, m),
-		(m) => setTransactionMessageLifetimeUsingBlockhash({ blockhash: svm.latestBlockhash(), lastValidBlockHeight: 1000n }, m),
-		(m) => appendTransactionMessageInstruction({
-			programAddress: PROGRAM,
-			accounts: accounts.map((a) => ({ address: a.key, role: a.role, ...(a.signer ? { signer: a.signer } : {}) })),
-			data,
-		}, m),
-	);
-	const result = svm.sendTransaction(await signTransactionMessageWithSigners(message));
-	const failed = result.constructor.name === "FailedTransactionMetadata";
-	const meta = failed ? result.meta() : result;
-	const text = failed ? `${result.err().toString()} ${(result.meta().logs?.() ?? []).slice(-3).join(' | ')}` : "";
+	const { failed, error, meta } = await sendTransaction(svm, payer, {
+		programAddress: PROGRAM,
+		accounts: accounts.map((a) => ({ address: a.key, role: a.role, ...(a.signer ? { signer: a.signer } : {}) })),
+		data,
+	});
+	const text = failed ? `${error} ${(meta.logs?.() ?? []).slice(-3).join(' | ')}` : "";
 	return { ok: !failed, error: text, code: /InstructionErrorCustom \{ code: (\d+) \}/.exec(text)?.[1] ?? text, units: Number(meta.computeUnitsConsumed()) };
 }
 

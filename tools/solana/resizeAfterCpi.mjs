@@ -1,17 +1,6 @@
 import { readFileSync } from "node:fs";
-import {
-	AccountRole,
-	address,
-	appendTransactionMessageInstruction,
-	createKeyPairSignerFromPrivateKeyBytes,
-	createTransactionMessage,
-	lamports,
-	pipe,
-	setTransactionMessageFeePayerSigner,
-	setTransactionMessageLifetimeUsingBlockhash,
-	signTransactionMessageWithSigners,
-} from "@solana/kit";
-import { LiteSVM } from "litesvm";
+import { AccountRole, lamports } from "@solana/kit";
+import { SYSTEM, check, finish, keypair, openProgram, sendTransaction } from "./svm.mjs";
 
 const [programPath] = process.argv.slice(2);
 if (!programPath) {
@@ -19,25 +8,14 @@ if (!programPath) {
 	process.exit(2);
 }
 
-const SYSTEM = address("11111111111111111111111111111111");
 const LOGGED = /^Program log: 0x[0-9a-f]+, 0x[0-9a-f]+, 0x[0-9a-f]+, 0x[0-9a-f]+, 0x([0-9a-f]+)$/;
-const svm = new LiteSVM();
-const program = (await createKeyPairSignerFromPrivateKeyBytes(new Uint8Array(32).fill(9))).address;
-svm.addProgramFromFile(program, programPath);
-const payer = await createKeyPairSignerFromPrivateKeyBytes(new Uint8Array(32).fill(1));
-svm.airdrop(payer.address, lamports(10_000_000_000n));
-const neighbour = (await createKeyPairSignerFromPrivateKeyBytes(new Uint8Array(32).fill(7))).address;
+const { svm, program, payer } = await openProgram(programPath);
+const neighbour = (await keypair(7)).address;
 svm.setAccount({ address: neighbour, lamports: lamports(5_000_000n), data: new Uint8Array(64).fill(0x5a), executable: false, programAddress: program, space: 64n });
-
-let failures = 0;
-function check(what, condition) {
-	console.log(`${what}: ${condition ? "ok" : "FAILED"}`);
-	if (!condition) failures++;
-}
 
 let seed = 20;
 async function growAfterCreate(space, target, order) {
-	const fresh = await createKeyPairSignerFromPrivateKeyBytes(new Uint8Array(32).fill(seed++));
+	const fresh = await keypair(seed++);
 	const roles = {
 		payer: { address: payer.address, role: AccountRole.WRITABLE_SIGNER, signer: payer },
 		fresh: { address: fresh.address, role: AccountRole.WRITABLE_SIGNER, signer: fresh },
@@ -50,18 +28,11 @@ async function growAfterCreate(space, target, order) {
 	view.setUint16(2, target, true);
 	data[4] = order.indexOf("fresh");
 	data[5] = order.indexOf("neighbour");
-	const message = pipe(
-		createTransactionMessage({ version: 0 }),
-		(m) => setTransactionMessageFeePayerSigner(payer, m),
-		(m) => setTransactionMessageLifetimeUsingBlockhash({ blockhash: svm.latestBlockhash(), lastValidBlockHeight: 1000n }, m),
-		(m) => appendTransactionMessageInstruction({ programAddress: program, accounts: order.map((name) => roles[name]), data }, m),
-	);
-	const result = svm.sendTransaction(await signTransactionMessageWithSigners(message));
+	const { failed, error, meta } = await sendTransaction(svm, payer, { programAddress: program, accounts: order.map((name) => roles[name]), data });
 	svm.expireBlockhash();
-	const failed = result.constructor.name === "FailedTransactionMetadata";
-	const logs = (failed ? result.meta() : result).logs();
+	const logs = meta.logs();
 	const values = logs.map((line) => LOGGED.exec(line)).filter((entry) => entry !== null).map((entry) => BigInt(`0x${entry[1]}`));
-	return { ok: !failed, error: failed ? result.err().toString() : "", values, logs };
+	return { ok: !failed, error, values, logs };
 }
 
 const ORDERS = {
@@ -86,8 +57,4 @@ for (const [layout, order] of Object.entries(ORDERS)) {
 			keyBefore !== undefined && keyAfter === keyBefore && lamportsBefore === 5_000_000n && lamportsAfter === lamportsBefore);
 	}
 }
-if (failures > 0) {
-	console.error(`${failures} check(s) failed`);
-	process.exit(1);
-}
-console.log("resize after a CPI: every check passed");
+finish("resize after a CPI: every check passed");

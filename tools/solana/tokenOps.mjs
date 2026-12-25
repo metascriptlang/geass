@@ -1,19 +1,13 @@
 import {
 	AccountRole,
 	address,
-	appendTransactionMessageInstruction,
-	createKeyPairSignerFromPrivateKeyBytes,
-	createTransactionMessage,
 	getAddressDecoder,
 	getAddressEncoder,
 	getProgramDerivedAddress,
 	lamports,
-	pipe,
-	setTransactionMessageFeePayerSigner,
-	setTransactionMessageLifetimeUsingBlockhash,
-	signTransactionMessageWithSigners,
 } from "@solana/kit";
 import { LiteSVM } from "litesvm";
+import { SYSTEM, TOKEN, concat, keypair, sendTransaction, u64 } from "./svm.mjs";
 
 const [programPath] = process.argv.slice(2);
 if (!programPath) {
@@ -21,8 +15,6 @@ if (!programPath) {
 	process.exit(2);
 }
 
-const SYSTEM = address("11111111111111111111111111111111");
-const TOKEN = address("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
 const TOKEN_2022 = address("TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb");
 const ASSOCIATED_TOKEN = address("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
 const INCINERATOR = address("1nc1nerator11111111111111111111111111111111");
@@ -43,24 +35,7 @@ const FROZEN = 2;
 const encoder = getAddressEncoder();
 const decoder = getAddressDecoder();
 
-const keypair = (seed) => createKeyPairSignerFromPrivateKeyBytes(new Uint8Array(32).fill(seed));
 const program = (await keypair(9)).address;
-
-function u64(value) {
-	const bytes = new Uint8Array(8);
-	new DataView(bytes.buffer).setBigUint64(0, BigInt(value), true);
-	return bytes;
-}
-
-function concat(...parts) {
-	const out = new Uint8Array(parts.reduce((total, part) => total + part.length, 0));
-	let offset = 0;
-	for (const part of parts) {
-		out.set(part, offset);
-		offset += part.length;
-	}
-	return out;
-}
 
 function mintData(authority, decimals, supply, extensions = [], freeze = null) {
 	const tlv = extensions.flatMap((kind) => {
@@ -218,20 +193,9 @@ async function scenario(label, tokenProgram, body) {
 			...(entry.signer ? { signer: signers.get(entry.address) } : {}),
 		}));
 		const instruction = { programAddress: program, accounts, data: concat(new Uint8Array([op]), argument) };
-		const message = pipe(
-			createTransactionMessage({ version: 0 }),
-			(m) => setTransactionMessageFeePayerSigner(payer, m),
-			(m) => setTransactionMessageLifetimeUsingBlockhash(
-				{ blockhash: svm.latestBlockhash(), lastValidBlockHeight: 1000n },
-				m,
-			),
-			(m) => appendTransactionMessageInstruction(instruction, m),
-		);
-		const result = svm.sendTransaction(await signTransactionMessageWithSigners(message));
+		const { failed, error, meta } = await sendTransaction(svm, payer, instruction);
 		svm.expireBlockhash();
-		const failed = result.constructor.name === "FailedTransactionMetadata";
-		const logs = (failed ? result.meta() : result).logs();
-		const error = failed ? result.err().toString() : "";
+		const logs = meta.logs();
 		const refusedBy = logs.filter((line) => / failed: /.test(line)).map((line) => line.split(" ")[1])[0] ?? "";
 		const passed = expected === null
 			? !failed

@@ -1,27 +1,15 @@
 import { createHash } from "node:crypto";
 import { LiteSVM } from "litesvm";
-import {
-	AccountRole,
-	address,
-	appendTransactionMessageInstruction,
-	createKeyPairSignerFromPrivateKeyBytes,
-	createTransactionMessage,
-	getAddressEncoder,
-	getProgramDerivedAddress,
-	lamports,
-	pipe,
-	setTransactionMessageFeePayerSigner,
-	setTransactionMessageLifetimeUsingBlockhash,
-	signTransactionMessageWithSigners,
-} from "@solana/kit";
-import { SUITES, SYSTEM, anchorTag, concat, mainnetFeatures, oracleAccounts, u64 } from "./anchorSuites.mjs";
+import { AccountRole, address, getAddressEncoder, getProgramDerivedAddress, lamports } from "@solana/kit";
+import { SUITES, anchorTag, mainnetFeatures, oracleAccounts } from "./anchorSuites.mjs";
+import { ASSOCIATED, SYSTEM, TOKEN, concat, keypair, sendTransaction, u64 } from "./svm.mjs";
 
 // node foreignDeploy.mjs <label>=<dir> ...  (dir holds helloworld.so vault.so nested.so propAmm.so multisig.so)
 // Each .so is loaded at its declared id D and at a fresh id X in one LiteSVM. A label named "before"
 // expects the early id check (Custom(4100)) at X; any other label expects no check.
 const ARTIFACT = { helloworld: "helloworld", vault: "vault", nested: "nested", "prop-amm": "propAmm", multisig: "multisig" };
 const FOLDED = new Set(["helloworld/init", "nested/initialize"]);
-const X = (await createKeyPairSignerFromPrivateKeyBytes(new Uint8Array(32).fill(91))).address;
+const X = (await keypair(91)).address;
 
 const OVER_EXISTING = { name: "initialize-over-D-oracle", foreignOnly: true, async build(ctx) {
 	const x = await oracleAccounts(ctx, true);
@@ -40,12 +28,12 @@ const prefunded = (kase) => ({ ...kase, name: kase.name + "-prefunded", foreignO
 async function newWorld(path, ids) {
 	const svm = new LiteSVM().withFeatureSet(mainnetFeatures()).withBuiltins().withSysvars().withDefaultPrograms();
 	for (const id of ids) svm.addProgramFromFile(id, path);
-	const payer = await createKeyPairSignerFromPrivateKeyBytes(new Uint8Array(32).fill(11));
+	const payer = await keypair(11);
 	svm.airdrop(payer.address, lamports(10_000_000_000n));
 	const signers = new Map([[payer.address, payer]]);
 	return { svm, payer, signers, meta: (account, signer, writable) => ({ account, signer, writable }),
 		async signer(seed) {
-			const s = await createKeyPairSignerFromPrivateKeyBytes(new Uint8Array(32).fill(seed));
+			const s = await keypair(seed);
 			if (!signers.has(s.address)) { signers.set(s.address, s); svm.airdrop(s.address, lamports(10_000_000n)); }
 			return s;
 		} };
@@ -57,14 +45,8 @@ async function send(ctx, programAddress, built, tag) {
 		role: m.signer ? (m.writable ? AccountRole.WRITABLE_SIGNER : AccountRole.READONLY_SIGNER)
 			: (m.writable ? AccountRole.WRITABLE : AccountRole.READONLY),
 		...(m.signer ? { signer: ctx.signers.get(m.account) } : {}) })) };
-	const message = pipe(createTransactionMessage({ version: 0 }),
-		(m) => setTransactionMessageFeePayerSigner(ctx.payer, m),
-		(m) => setTransactionMessageLifetimeUsingBlockhash({ blockhash: ctx.svm.latestBlockhash(), lastValidBlockHeight: 1000n }, m),
-		(m) => appendTransactionMessageInstruction(instruction, m));
-	const result = ctx.svm.sendTransaction(await signTransactionMessageWithSigners(message));
-	const failed = result.constructor.name === "FailedTransactionMetadata";
-	const meta = failed ? result.meta() : result;
-	return { failed, error: failed ? result.err().toString() : "ok", cu: Number(meta.computeUnitsConsumed()) };
+	const { failed, error, meta } = await sendTransaction(ctx.svm, ctx.payer, instruction);
+	return { failed, error: failed ? error : "ok", cu: Number(meta.computeUnitsConsumed()) };
 }
 
 function snapshot(svm, keys) {
@@ -77,18 +59,14 @@ function snapshot(svm, keys) {
 const keysOf = (built, ctx) => [...new Set(built.accounts.map((m) => m.account))].filter((k) => k !== ctx.payer.address && k !== SYSTEM);
 const code = (error) => (/code: (\d+)/.exec(error)?.[1] ?? /error: (\w+)/.exec(error)?.[1] ?? error);
 
-
-const TOKEN = address("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
-const ASSOCIATED = address("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
 const ESCROW_ID = address("Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS");
 const enc = getAddressEncoder();
 
 async function escrowWorld(path, program, svm) {
-	const key = async (seed) => (await createKeyPairSignerFromPrivateKeyBytes(new Uint8Array(32).fill(seed)));
-	const maker = await key(1 + (program === X ? 100 : 0));
-	const taker = await key(2 + (program === X ? 100 : 0));
-	const mintA = (await key(3 + (program === X ? 100 : 0))).address;
-	const mintB = (await key(4 + (program === X ? 100 : 0))).address;
+	const maker = await keypair(1 + (program === X ? 100 : 0));
+	const taker = await keypair(2 + (program === X ? 100 : 0));
+	const mintA = (await keypair(3 + (program === X ? 100 : 0))).address;
+	const mintB = (await keypair(4 + (program === X ? 100 : 0))).address;
 	for (const s of [maker, taker]) svm.airdrop(s.address, lamports(10_000_000_000n));
 	const put = (account, data, rent) => svm.setAccount({ address: account, data, executable: false, lamports: lamports(rent), programAddress: TOKEN, space: BigInt(data.length) });
 	const mint = (authority) => { const d = new Uint8Array(82); d.set(u64(1).subarray(0, 4), 0); d.set(enc.encode(authority), 4); d.set(u64(1_000_000), 36); d[44] = 6; d[45] = 1; return d; };
