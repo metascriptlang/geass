@@ -148,6 +148,7 @@ export const svm = step({
 		]),
 		replayed("escrow", [program("examples/escrow/program.ms", [], "escrowDebug"), escrowIdl]),
 		replayed("escrow", [escrow, escrowIdl]),
+		replayed("codamaPdaCheck", [escrowIdl]),
 		replayed("foreignDeploy", benchmarkPrograms.concat([escrow]), suites.concat(["escrow"]).map((suite: string): string => `${suite}=`)),
 		replayed("fixedArgumentArrays", [
 			program("test/guard/fixtures/solanaFixedArgumentArrays.ms", [RELEASE], "fixedArgumentArrays"),

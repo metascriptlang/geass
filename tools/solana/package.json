@@ -6,6 +6,7 @@
     "node": ">=22"
   },
   "dependencies": {
+    "@codama/nodes-from-anchor": "1.5.7",
     "@coral-xyz/anchor": "0.31.1",
     "@solana/kit": "8.2.0",
     "litesvm": "1.4.1"

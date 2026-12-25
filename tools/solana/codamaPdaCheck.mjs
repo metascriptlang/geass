@@ -1,15 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { rootNodeFromAnchor } from "@codama/nodes-from-anchor";
 
-// node tools/solana/codamaPdaCheck.mjs <idl.json>; the IDL is the output of `msc run solana/idlTest.ms`.
-// @codama/nodes-from-anchor resolves from CODAMA_DIR (a directory holding node_modules), else tools/solana.
-const here = dirname(fileURLToPath(import.meta.url));
-const modules = createRequire(resolve(process.env.CODAMA_DIR ?? here, "package.json"));
-const { rootNodeFromAnchor } = await import(pathToFileURL(modules.resolve("@codama/nodes-from-anchor")));
-
+// node tools/solana/codamaPdaCheck.mjs <idl.json>, the output of `msc run examples/escrow/idl.cms`
 const idl = JSON.parse(readFileSync(process.argv[2], "utf8"));
 const program = rootNodeFromAnchor(idl).program;
 
