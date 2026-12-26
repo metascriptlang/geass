@@ -3,12 +3,12 @@
 #endif`);
 @passL("-Wl,--no-entry -Wl,--export=user_entrypoint -Wl,--export-memory");
 
+import { trap } from "std/core/system/cBuiltins";
+
 extern function msArenaReset(): void;
 extern function msArenaAlloc(size: uint64): Ptr<uint8>;
-extern function msStrLen(value: string): int64;
 @codegenDecl("$# $#$#")
 extern function MsMain(): void;
-extern function trap(): void from "__builtin_trap";
 
 @codegenDecl("__attribute__((import_module(\"vm_hooks\"), import_name(\"read_args\"))) $# $#$#")
 extern function readArgs(destination: Ptr<uint8>): void from "msArbReadArgs";
@@ -91,7 +91,7 @@ function storeByte(address: uint32, value: uint8): void { pointerAt(address)[0] 
 
 @exportName("msPrintln")
 function printLine(value: string): void {
-	const length = msStrLen(value);
+	const length: int64 = value.byteLength;
 	if (length < 0 || length > 0xffffffff) { trap(); }
 	emitLog(value as cstring as Ptr<uint8>, length as uint32, 0);
 }
