@@ -57,7 +57,7 @@ function accessor(): string {
 const body = accessor();
 if (body == "") report("no SDK function msSolAccountAt is emitted as a static inline in a module");
 else {
-	if (!body.contains("msSolContext()")) report("msSolAccountAt does not take the context from msSolContext()");
+	if (!body.contains("msSolanaCurrentContext()")) report("msSolAccountAt does not take the context from msSolanaCurrentContext()");
 	if (!body.contains(".accountTable)[")) report("msSolAccountAt does not read the table through the context struct");
 	if (!body.contains("__builtin_unreachable")) report("a table slot of zero is not declared impossible with __builtin_unreachable");
 	if (body.contains("msRaiseUnreachable")) report("a table slot of zero raises: a call on every account read");

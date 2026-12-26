@@ -1,6 +1,5 @@
 @intDefine const MS_SOL_MAX_ACCOUNTS: int32 = 255;
 
-@include("runtime/solana/solana.h");
 import "./hostMemory";
 
 import { fillInvokeFrames } from "./simulatorMetas";
@@ -19,6 +18,7 @@ export {
 when (solana) {
 	import { msSolInvokeSigned } from "./syscalls";
 } else {
+	@codegenDecl("$# $#$#")
 	extern function msSolInvokeSigned(instruction: uint64, infos: uint64, count: uint64, signers: uint64, signerCount: uint64): uint64 from "msSolHostInvokeSigned";
 }
 
@@ -78,16 +78,27 @@ when (!solana) {
 }
 
 export { msSolHostFaultCodeOf } from "./memory";
+@codegenDecl("$# $#$#")
 export extern function msSolHostInput(size: uint64): uint64;
+@codegenDecl("$# $#$#")
 export extern function msSolHostEnter(input: uint64): void;
+@codegenDecl("$# $#$#")
 export extern function msSolHostLeave(): void;
+@codegenDecl("$# $#$#")
 export extern function msSolHostResult(): uint64;
+@codegenDecl("$# $#$#")
 export extern function msSolHostFaultMessage(): string;
+@codegenDecl("$# $#$#")
 export extern function msSolHostLogTotal(): uint64;
+@codegenDecl("$# $#$#")
 export extern function msSolHostLogAt(index: uint64): string;
+@codegenDecl("$# $#$#")
 export extern function msSolHostInvocationTotal(): uint64;
+@codegenDecl("$# $#$#")
 export extern function msSolHostInvocationAt(index: uint64): uint64;
+@codegenDecl("$# $#$#")
 export extern function msSolHostRentReadTotal(): uint64;
+@codegenDecl("$# $#$#")
 export extern function msSolHostSetClock(
 	slot: uint64,
 	epochStart: uint64,
@@ -95,6 +106,7 @@ export extern function msSolHostSetClock(
 	leaderEpoch: uint64,
 	unixTime: uint64,
 ): void;
+@codegenDecl("$# $#$#")
 export extern function msSolHostSetSysvarStatus(status: uint64): void;
 extern function assumeNonZero(): void from "__builtin_unreachable";
 
@@ -134,7 +146,7 @@ import { msSolContext } from "./memory";
 
 when (solana) {
 	extern const MS_SOLANA_ARENA_SIZE: uint64;
-	extern function msArenaAlloc(size: uint64): Ptr<void>;
+	import { msArenaAlloc } from "std/core/system/heap/manual";
 
 	@inline export function msSolScratch(size: uint64): uint64 {
 		if (size > MS_SOLANA_ARENA_SIZE - msSolContext().arenaUsed) { return 0; }

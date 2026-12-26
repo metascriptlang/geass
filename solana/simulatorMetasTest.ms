@@ -9,9 +9,13 @@ when (c) {
 
 	import { msSolStoreU64 } from "./memory";
 
+	@codegenDecl("$# $#$#")
 	extern function msSolHostEnter(input: uint64): void;
+	@codegenDecl("$# $#$#")
 	extern function msSolHostInvokeSigned(instruction: uint64, infos: uint64, count: uint64, signers: uint64, signerCount: uint64): uint64;
+	@codegenDecl("$# $#$#")
 	extern function msSolHostInvocationTotal(): uint64;
+	@codegenDecl("$# $#$#")
 	extern function msSolHostInvocationAt(index: uint64): uint64;
 }
 

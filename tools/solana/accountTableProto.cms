@@ -1,26 +1,9 @@
-@include("runtime/solana/solana.h");
-@include("tools/solana/accountTableProto.h");
-
 import { Account, ProgramError } from "geass/solana";
 import { Mint, TokenAccount } from "geass/solana/token";
 import { associatedMatches } from "geass/solana/typed";
 import { SeedSlice, createAddressWithBump, createAt, findAt, ownProgram, tableAddress } from "geass/solana/seed";
-
-extern function msSolAccountTable(): uint64;
-extern function msSolAccountAt(index: uint64): uint64;
-extern function msSolAccountCount(): uint64;
-extern function msSolLoadU32(address: uint64): uint32;
-extern function msSolFoundAddress(found: Span<Account>): uint64 from "msSolSpanAddress";
-extern function msSolFoundReadAddress(found: Readonly<Span<Account>>): uint64 from "msSolSpanAddress";
-extern function msSolLoadU8(address: uint64): uint8;
-extern function msSolLoadU64(address: uint64): uint64;
-extern function msSolStoreU8(address: uint64, value: uint8): void;
-extern function msSolStoreU64(address: uint64, value: uint64): void;
-extern function msSolProgramId(): uint64;
-extern function msSolWordsAddress(words: Readonly<Span<uint64>>): uint64 from "msSolSpanAddress";
-extern function msSolSlicesAddress(slices: Span<SeedSlice>): uint64 from "msSolSpanAddress";
-extern function msSolScratchAddress(words: Span<uint64>): uint64 from "msSolSpanAddress";
-extern function msSolBytesAddress(bytes: Readonly<Span<uint8>>): uint64 from "msSolSpanAddress";
+import { msSolAccountAt, msSolAccountCount } from "geass/solana/kernel";
+import { msSolContext, msSolLoadU32, msSolLoadU64, msSolLoadU8, msSolProgramId, msSolSpanAddress, msSolStoreU64, msSolStoreU8 } from "geass/solana/memory";
 
 const ACCOUNT_NOT_SIGNER: uint64 = 3010;
 const CONSTRAINT_MUT: uint64 = 2000;
@@ -102,7 +85,7 @@ function extraFailure(head: uint64, address: uint64, index: uint64, ops: uint64)
 	const extra = head & 0xf;
 	if (extra == PROGRAM_DATA || extra == DELEGATED_DATA) {
 		let owner = msSolProgramId();
-		if (extra == DELEGATED_DATA) { owner = msSolWordsAddress(DELEGATION); }
+		if (extra == DELEGATED_DATA) { owner = msSolSpanAddress(DELEGATION); }
 		if (!keysEqual(address + 40, owner)) { return ACCOUNT_OWNED_BY_WRONG_PROGRAM; }
 		const length = msSolLoadU64(address + 80);
 		if (length < 8) { return ACCOUNT_DISCRIMINATOR_NOT_FOUND; }
@@ -114,7 +97,7 @@ function extraFailure(head: uint64, address: uint64, index: uint64, ops: uint64)
 		return 0;
 	}
 	if (extra == PROGRAM_KEY) {
-		if (!keysEqual(address + 8, msSolWordsAddress(PROGRAMS) + ((head >> 32) & 0xf) * 32)) {
+		if (!keysEqual(address + 8, msSolSpanAddress(PROGRAMS) + ((head >> 32) & 0xf) * 32)) {
 			return INVALID_PROGRAM_ID;
 		}
 		return 0;
@@ -141,11 +124,11 @@ export function verifiedAccounts(
 	const count = found.length as uint64;
 	const have = msSolAccountCount();
 	const limit = count < have ? count : have;
-	const first = msSolWordsAddress(table);
-	const opsAt = msSolWordsAddress(ops);
-	let accounts = msSolAccountTable();
+	const first = msSolSpanAddress(table);
+	const opsAt = msSolSpanAddress(ops);
+	let accounts = msSolContext().accountTable;
 	let at = first;
-	let out = msSolFoundAddress(found);
+	let out = msSolSpanAddress(found);
 	const end = first + limit * 8;
 	let failure: uint64 = 0;
 	while (at < end) {
@@ -196,9 +179,9 @@ export function verifiedConstraints(
 	external: Readonly<Span<uint64>>,
 	found: Readonly<Span<Account>>,
 ): uint64 {
-	const base = msSolWordsAddress(table);
-	const given = msSolWordsAddress(external);
-	const accounts = msSolFoundReadAddress(found);
+	const base = msSolSpanAddress(table);
+	const given = msSolSpanAddress(external);
+	const accounts = msSolSpanAddress(found);
 	let at = base;
 	while (true) {
 		const head = msSolLoadU64(at);
@@ -227,8 +210,8 @@ export function verifiedConstraints(
 			const stored = ((head >> 24) & 0xff) != 0;
 			let slices: SeedSlice[17] = [];
 			let scratch: uint64[16] = [];
-			const slicesAt = msSolSlicesAddress(slices);
-			const scratchAt = msSolScratchAddress(scratch);
+			const slicesAt = msSolSpanAddress(slices);
+			const scratchAt = msSolSpanAddress(scratch);
 			for (let seed: uint64 = 0; seed < count; seed++) {
 				const element = msSolLoadU64(at);
 				at += 8;
@@ -250,16 +233,16 @@ export function verifiedConstraints(
 			if (stored) {
 				let bump: uint8[1] = [];
 				bump[0] = msSolLoadU64(given + ((head >> 32) & 0xff) * 8) as uint8;
-				msSolStoreU64(slicesAt + count * 16, msSolBytesAddress(bump));
+				msSolStoreU64(slicesAt + count * 16, msSolSpanAddress(bump));
 				msSolStoreU64(slicesAt + count * 16 + 8, 1);
 				const derived = createAt(slicesAt, count + 1, ownProgram());
-				if (!derived.ok || !keysEqual(msSolBytesAddress(derived.value.bytes), key)) {
+				if (!derived.ok || !keysEqual(msSolSpanAddress(derived.value.bytes), key)) {
 					return CONSTRAINT_SEEDS;
 				}
 			} else {
 				const located = findAt(slicesAt, count, ownProgram());
 				if (!located.ok) { return located.error.code; }
-				if (!keysEqual(msSolBytesAddress(located.value.key.bytes), key)) { return CONSTRAINT_SEEDS; }
+				if (!keysEqual(msSolSpanAddress(located.value.key.bytes), key)) { return CONSTRAINT_SEEDS; }
 			}
 		}
 	}
@@ -304,7 +287,7 @@ export function anyCode(index: int32, out found: Account): uint64 {
 export function programCode(index: int32, id: uint64, out found: Account): uint64 {
 	found = { address: msSolAccountAt(index as uint64) };
 	if (found.address == 0) { return ACCOUNT_NOT_ENOUGH_KEYS; }
-	if (!keysEqual(found.address + 8, msSolWordsAddress(PROGRAMS) + id * 32)) { return INVALID_PROGRAM_ID; }
+	if (!keysEqual(found.address + 8, msSolSpanAddress(PROGRAMS) + id * 32)) { return INVALID_PROGRAM_ID; }
 	if (msSolLoadU8(found.address + 3) == 0) { return INVALID_PROGRAM_EXECUTABLE; }
 	return 0;
 }
@@ -313,7 +296,7 @@ function ownedCore(index: int32, delegated: boolean, mutable: boolean, discrimin
 	found = { address: msSolAccountAt(index as uint64) };
 	if (found.address == 0) { return ACCOUNT_NOT_ENOUGH_KEYS; }
 	let owner = msSolProgramId();
-	if (delegated) { owner = msSolWordsAddress(DELEGATION); }
+	if (delegated) { owner = msSolSpanAddress(DELEGATION); }
 	if (!keysEqual(found.address + 40, owner)) { return ACCOUNT_OWNED_BY_WRONG_PROGRAM; }
 	const length = msSolLoadU64(found.address + 80);
 	if (length < 8) { return ACCOUNT_DISCRIMINATOR_NOT_FOUND; }
@@ -361,13 +344,13 @@ export function associatedCode(token: uint64, wallet: uint64, mint: uint64): uin
 
 export function seedsGivenCode(key: uint64, seeds: Span<SeedSlice>, bump: uint8): uint64 {
 	const derived = createAddressWithBump(seeds, bump, ownProgram());
-	if (!derived.ok || !keysEqual(msSolBytesAddress(derived.value.bytes), key)) { return CONSTRAINT_SEEDS; }
+	if (!derived.ok || !keysEqual(msSolSpanAddress(derived.value.bytes), key)) { return CONSTRAINT_SEEDS; }
 	return 0;
 }
 
 export function seedsCanonicalCode(key: uint64, seeds: Span<SeedSlice>): uint64 {
 	const located = findAt(tableAddress(seeds), seeds.length as uint64, ownProgram());
 	if (!located.ok) { return located.error.code; }
-	if (!keysEqual(msSolBytesAddress(located.value.key.bytes), key)) { return CONSTRAINT_SEEDS; }
+	if (!keysEqual(msSolSpanAddress(located.value.key.bytes), key)) { return CONSTRAINT_SEEDS; }
 	return 0;
 }

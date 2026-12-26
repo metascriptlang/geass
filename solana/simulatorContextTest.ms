@@ -15,6 +15,7 @@ when (c) {
 	import { msSolAccountAt, msSolAccountCount, msSolInstructionData, msSolInstructionDataLength, msSolScratch } from "./kernel";
 	import { msSolProgramId } from "./memory";
 
+	@codegenDecl("$# $#$#")
 	extern function msSolHostEnter(input: uint64): void;
 }
 

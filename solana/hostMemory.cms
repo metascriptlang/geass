@@ -2,7 +2,7 @@ when (!solana) {
 	extern function memcpy(to: Ptr<void>, from: Ptr<void>, size: uint64): Ptr<void>;
 	extern function memset(to: Ptr<void>, value: int32, size: uint64): Ptr<void>;
 	extern function strnlen(text: cstring, limit: uint64): uint64;
-	extern function msStringNew(data: cstring, length: int64): string;
+	import { msStringNew } from "std/core/string/bits";
 
 	const REFUSED: uint64 = 0xFFFFFFFFFFFFFFFF;
 	const FAULT_TEXT_MAX: int64 = 159;
