@@ -13,7 +13,7 @@ if (!programPath) {
 const HEAP = 32 * 1024;
 const BUDGET = 1_400_000;
 const LARGEST_COUNT = 60_000;
-const NAMED = /std\/solana: the (\d+) KiB program heap is exhausted \(asked (\d+) more bytes at (\d+)\)/;
+const NAMED = /the (\d+) KiB program heap is exhausted \(asked (\d+) more bytes at (\d+)\)/;
 const OPS = { seeds: 1, builders: 2, cells: 3, request: 4, wrap: 5, push: 6, literal: 7, pairs: 8, text: 9, signed: 10, unsigned: 11, limits: 13, rent: 14, clock: 15, returnData: 16, logKey: 17, event: 18, wide: 19, fullReturn: 20, scratch: 21 };
 const MASK = 2n ** 64n - 1n;
 const SUMS = {
