@@ -3,8 +3,8 @@
 The Solana and Arbitrum SDKs (`solana/`, `arbitrum/`), imported as `geass/solana` and `geass/arbitrum`, and
 the Geass site (`landing/`, `mech3d/`). Workspace instructions in `../CLAUDE.md` apply.
 
-`--os=solana`, the bare wasm32 target and `runtime/solana/solana.h` belong to the compiler: a change they
-need is a session in `../recompiler`.
+`--os=solana`, the bare wasm32 target and the Solana context and heap (`runtime/manualMm.h`,
+`std/core/system/heap/manual.cms`) belong to the compiler: a change they need is a session in `../recompiler`.
 
 ## Gate
 
