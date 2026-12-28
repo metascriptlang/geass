@@ -80,26 +80,37 @@ function accountSlots(): uint64 {
 	}
 }
 
-function prepare(input: uint64): void {
+function prepare(input: uint64, entered: boolean): void {
 	heap = freshHeap();
 	const start = input == 0 ? emptyInput() : input;
 	const table = accountSlots();
 	msSolStoreU64(heap + INPUT_AT, start);
 	msSolStoreU64(heap + ARENA_AT, CONTEXT_SIZE);
 	const parsed = parseInput(start, table);
+	const programId = entered ? parsed.programId : 0;
 	msSolStoreU64(heap + ACCOUNT_COUNT_AT, parsed.count);
 	msSolStoreU64(heap + ACCOUNT_TABLE_AT, table);
 	msSolStoreU64(heap + INSTRUCTION_DATA_AT, parsed.instructionData);
-	msSolStoreU64(heap + PROGRAM_ID_AT, parsed.programId);
+	msSolStoreU64(heap + PROGRAM_ID_AT, programId);
 	when (js) {
-		msSolMemorySetAccounts(table, parsed.count, parsed.instructionData, start, parsed.programId);
+		msSolMemorySetAccounts(table, parsed.count, parsed.instructionData, start, programId);
 	}
 }
 
 @exportName("msSolHostContext")
 export function context(): uint64 {
-	if (heap == 0) { prepare(0); }
+	if (heap == 0) { prepare(0, false); }
 	return heap;
+}
+
+@exportName("msSolHostProgramId")
+export function programId(): uint64 {
+	const id = msSolLoadU64(context() + PROGRAM_ID_AT);
+	if (id == 0) {
+		stop("solana host: the running program's id was read while no program runs; outside run() name the program: " +
+			"findProgramAddressOf(declaredProgramId(), seeds)");
+	}
+	return id;
 }
 
 @exportName("msSolHostEnter")
@@ -110,7 +121,7 @@ export function msSolHostEnter(input: uint64): void {
 		msSolMemoryKeepOnly(input);
 	}
 	msSolMemoryClearFault();
-	prepare(input);
+	prepare(input, true);
 	if (msSolHostFaultCodeOf() != 0) { stop("solana kernel: " + msSolMemoryFaultText()); }
 	holdAccounts(accountTable(), accountCount());
 }

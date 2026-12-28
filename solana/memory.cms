@@ -174,9 +174,8 @@ when (solana) {
 	@codegenDecl("$# $#$#")
 	export extern function msSolHostRaise(code: uint64, text: string): void;
 
-	@inline export function msSolProgramId(): uint64 {
-		return msSolContext().programId;
-	}
+	@codegenDecl("$# $#$#")
+	export extern function msSolProgramId(): uint64 from "msSolHostProgramId";
 }
 
 @codegenDecl("$# $#$#")

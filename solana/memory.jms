@@ -605,7 +605,7 @@ export function msSolMemorySetAccounts(table: uint64, count: uint64, instruction
 }
 
 export function msSolProgramId(): uint64 {
-	@emit(`if (msSolMemContext.programId === 0n) msSolMemFail("the program id was read before the simulator entered a program");
+	@emit(`if (msSolMemContext.programId === 0n) msSolMemFail("the running program's id was read while no program runs; outside run() name the program: findProgramAddressOf(declaredProgramId(), seeds)");
   return msSolMemContext.programId;`);
 	unreachable;
 }
