@@ -12,9 +12,10 @@ project({
 const JS = "--target=js";
 const SBPF = "--os=solana";
 const RELEASE = "--release";
+const COMPILES = { maxRss: 1.2e9, maxRssIsEstimate: true };
 
 function tested(file: string, args: string[] = []): LazyPath {
-	return testOf({ entry: path(file), testsInDir: true, args }).captureStdOut();
+	return testOf({ entry: path(file), testsInDir: true, args, ...COMPILES }).captureStdOut();
 }
 
 const onC = [
@@ -47,7 +48,7 @@ for (const source of glob("solana/*").concat(glob("arbitrum/*")).concat(glob("te
 const guardRunner = executable({ entry: path("test/runGuard.ms") });
 
 function guarded(file: LazyPath, args: string[] = []): BuildNode {
-	const c = runArtifact(guardRunner, [mscExe()], { expectExitCode: 0, description: [file.sub].concat(args).join(" ") });
+	const c = runArtifact(guardRunner, [mscExe()], { expectExitCode: 0, description: [file.sub].concat(args).join(" "), ...COMPILES });
 	c.addFileArg(file);
 	c.addOutputFileArg("program");
 	c.addArgs(args);
@@ -66,7 +67,7 @@ const brokenGuards: [string, string][] = [
 ];
 
 function refusedByRunner(name: string, why: string): BuildNode {
-	const c = runArtifact(guardRunner, [mscExe()], { expectExitCode: 1, description: `a ${name} guard goes red` });
+	const c = runArtifact(guardRunner, [mscExe()], { expectExitCode: 1, description: `a ${name} guard goes red`, ...COMPILES });
 	c.addFileArg(path(`test/brokenGuard/${name}.ms`));
 	c.addOutputFileArg("program");
 	c.expectStdOutMatch(why);
@@ -85,7 +86,7 @@ replayPackages.hasSideEffects = true;
 function program(entry: string, args: string[], name: string): LazyPath {
 	const argv: Arg[] = [mscExe(), "build", path(entry), SBPF];
 	for (const arg of args) argv.push(arg);
-	const c = systemCommand(argv, { expectExitCode: 0, description: `sBPF ${name}` });
+	const c = systemCommand(argv, { expectExitCode: 0, description: `sBPF ${name}`, ...COMPILES });
 	const built = c.addPrefixedOutputFileArg("--output=", `${name}.so`);
 	c.addPrefixedDepFileOutputArg("--depfile=", "inputs.d");
 	return built;
@@ -110,7 +111,7 @@ function replayedProbe(script: string, probe: string, args: string[]): BuildNode
 }
 
 function idlOf(entry: string): LazyPath {
-	return runArtifact(executable({ entry: path(entry) }), [], { expectExitCode: 0, description: `IDL ${entry}` }).captureStdOut();
+	return runArtifact(executable({ entry: path(entry), ...COMPILES }), [], { expectExitCode: 0, description: `IDL ${entry}` }).captureStdOut();
 }
 
 const escrowIdl = idlOf("examples/escrow/idl.cms");
