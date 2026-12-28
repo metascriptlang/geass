@@ -523,24 +523,8 @@ macro singleAccountBody(index: Node): Node {
 	if (base == "External") { kernel = bindSym("externalProof"); }
 	if (base == "ExternalMutable") { kernel = bindSym("externalMutableProof"); }
 	if (kernel == null) { error("single account has no proof kernel", field); }
-	function typeText(written: Node): string {
-		if (written.kind === NodeKind.TypeObject) { return written.typExprTypeName; }
-		if (written.kind === NodeKind.Identifier) { return written.name; }
-		if (written.kind !== NodeKind.TypeGeneric) { error("single account: the type argument is not a named type", written); }
-		const inner: string[] = [];
-		for (const arg of written.typExprArgs) { inner.push(typeText(arg)); }
-		return written.typExprBase.name + "<" + inner.join(", ") + ">";
-	}
-	let inner = "";
-	if (field.kind === NodeKind.TypeGeneric) {
-		inner = typeText(field.typExprArgs[0]);
-		const meant = bindSym(inner);
-		if (meant != null && !sameType(meant, field.typExprArgs[0])) {
-			error("single account: where accounts<T>() is called '" + inner + "' means another type than the one the field " +
-				"was declared with; import the '" + inner + "' the field was declared with under that name, or call " +
-				"accounts<T>() in the module that declares the field", field);
-		}
-	}
+	const proofOf: Node = field.kind === NodeKind.TypeGeneric
+		? { kind: NodeKind.TypeGeneric, typExprBase: kernel!, typExprArgs: field.typExprArgs } : kernel!;
 	const line = shape.line;
 	const column = shape.column;
 	const proof = "$soleProof";
@@ -584,7 +568,7 @@ macro singleAccountBody(index: Node): Node {
 	const statements: Node[] = [
 		declare(rejected, "boolean", { kind: NodeKind.BooleanLiteral, line: line, column: column, boolValue: false }),
 		declare(failure, "uint64", literal(0)),
-		declare(proof, "", call(kernel!, args, inner)),
+		declare(proof, "", call(proofOf, args, "")),
 		{
 			kind: NodeKind.IfStmt, line: line, column: column, condition: refused,
 			consequent: { kind: NodeKind.BlockStmt, line: line, column: column, statements: [
@@ -1115,18 +1099,15 @@ export macro accounts(): Node {
 		}
 		const open = canonical.indexOf("<");
 		const base = open < 0 ? canonical : canonical.slice(0, open);
-		const inner = open < 0 ? "" : canonical.slice(open + 1, canonical.length - 1);
-		const meant = inner == "" ? null : bindSym(inner);
-		if (meant != null && reflected.kind === NodeKind.TypeGeneric && !sameType(meant, reflected.typExprArgs[0])) {
-			error("accounts<" + decl.interfaceName + ">(): field '" + names[field] + "' holds '" + written +
-				"', and where accounts<T>() is called '" + inner + "' means another type, '" + meant!.resolvedSym!.name +
-				"' of '" + meant!.resolvedSym!.modulePath + "'; import the '" + inner + "' the field was declared with " +
-				"under that name, or call accounts<T>() in the module that declares the field", shape);
+		const data: Node | null = reflected.kind === NodeKind.TypeGeneric ? reflected.typExprArgs[0] : null;
+		function ofData(routine: Node): Node {
+			return data == null ? routine : { kind: NodeKind.TypeGeneric, typExprBase: routine, typExprArgs: [data!] };
 		}
 		const classRefusal = (base == "Owned" || base == "Mutable" || base == "Delegated") && reflected.kind === NodeKind.TypeGeneric
 			? accountDataClassRefusal(reflected.typExprArgs[0]) : "";
 		if (classRefusal != "") {
-			const named = getImpl(meant);
+			const visible = bindSym(canonical.slice(open + 1, canonical.length - 1));
+			const named = visible != null && sameType(visible, data) ? getImpl(visible) : null;
 			error(classRefusal, named != null && named!.resolvedSym!.modulePath == expansionFile() ? named! : shape);
 		}
 		proofKinds.push(base);
@@ -1159,12 +1140,11 @@ export macro accounts(): Node {
 				kind: NodeKind.CallExpr,
 				line: line,
 				column: column,
-				callee: callee!,
+				callee: ofData(callee!),
 				arguments: [index],
 				isDirectCall: false,
 				resolvedOverloadIdx: -1,
 			};
-			check!.typeArg = inner;
 		}
 		if (check == null) {
 			error("accounts<T>(): field '" + names[field] + "' has type '" +
@@ -1190,9 +1170,8 @@ export macro accounts(): Node {
 		if (base == "Program") { direct = bindSym("programProof"); }
 		if (base == "External") { direct = bindSym("externalProof"); }
 		if (base == "ExternalMutable") { direct = bindSym("externalMutableProof"); }
-		const verdict = call(direct!, [index, ident("$held", shape), ident(failure, shape)], shape);
+		const verdict = call(ofData(direct!), [index, ident("$held", shape), ident(failure, shape)], shape);
 		if (base == "External" || base == "ExternalMutable") { verdict.arguments.push(ident(rejected, shape)); }
-		verdict.typeArg = inner;
 		chain.push(declare(slotOf(names[field]), "", verdict));
 		chain.push(refuseFailed());
 		values.push(proof);

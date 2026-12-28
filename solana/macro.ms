@@ -21,14 +21,14 @@ import {
 	argsFit,
 	instructionHasDiscriminator,
 	instructionHasWord,
-	SCRATCH_MAX_COUNT,
 	foundSigner,
 	logEvent,
 	scratchAddress,
+	scratchElements,
 } from "./core";
 when (js) {
 	import { createNodeAt } from "std/meta";
-	import { accountLayoutText } from "./accountCodecMacro";
+	import { accountLayoutOf } from "./core";
 	import { msSolArrayAt } from "./memory";
 }
 import {
@@ -405,16 +405,18 @@ export macro scratch(count: Node): Node {
 	}
 	const line = count.line;
 	const column = count.column;
+	function ofElement(routine: Node): Node {
+		return { kind: NodeKind.TypeGeneric, typExprBase: routine, typExprArgs: [element] };
+	}
 	const address: Node = {
 		kind: NodeKind.CallExpr,
 		line: line,
 		column: column,
-		callee: bindSym("scratchAddress"),
+		callee: ofElement(bindSym("scratchAddress")!),
 		arguments: [{ kind: NodeKind.TypeAssertion, line: line, column: column, asExpr: count, asType: "uint64" }],
 		isDirectCall: false,
 		resolvedOverloadIdx: -1,
 	};
-	address.typeArg = typeName;
 	const found: Node = { kind: NodeKind.TryExpr, line: line, column: column, tryArg: address, hasCatch: false, catchVal: address };
 	const zero: Node = {
 		kind: NodeKind.NumberLiteral,
@@ -434,12 +436,11 @@ export macro scratch(count: Node): Node {
 			kind: NodeKind.CallExpr,
 			line: line,
 			column: column,
-			callee: bindSym("accountLayoutText"),
+			callee: ofElement(bindSym("accountLayoutOf")!),
 			arguments: [],
 			isDirectCall: false,
 			resolvedOverloadIdx: -1,
 		};
-		layout.typeArg = typeName;
 		for (let i = 0; i < scalarNames.length; i++) {
 			if (scalarNames[i] == typeName) {
 				layout = createNodeAt(NodeKind.StringLiteral, { value: "{\"k\":\"" + typeName + "\",\"z\":" + scalarWidths[i] + "}" }, count.location);
@@ -449,20 +450,21 @@ export macro scratch(count: Node): Node {
 			kind: NodeKind.CallExpr,
 			line: line,
 			column: column,
-			callee: bindSym("msSolArrayAt"),
+			callee: ofElement(bindSym("msSolArrayAt")!),
 			arguments: [layout, found, { kind: NodeKind.TypeAssertion, line: line, column: column, asExpr: count, asType: "uint64" }],
 			isDirectCall: false,
 			resolvedOverloadIdx: -1,
 		};
-		view.typeArg = typeName;
 		return { kind: NodeKind.ArrayAccess, line: line, column: column, array: view, index: range };
 	}
 	const pointer: Node = {
-		kind: NodeKind.TypeAssertion,
+		kind: NodeKind.CallExpr,
 		line: line,
 		column: column,
-		asExpr: found,
-		asType: "Ptr<" + typeName + "[" + String(SCRATCH_MAX_COUNT as int32) + "]>",
+		callee: ofElement(bindSym("scratchElements")!),
+		arguments: [found],
+		isDirectCall: false,
+		resolvedOverloadIdx: -1,
 	};
 	const whole: Node = { kind: NodeKind.HiddenDeref, line: line, column: column, expr: pointer };
 	whole.flags = whole.flags.incl(NodeFlag.ExplicitDeref);

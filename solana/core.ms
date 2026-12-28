@@ -191,6 +191,18 @@ export function scratchAddress<T>(count: uint64): Result<uint64, ProgramError> {
 	}
 }
 
+when (js) {
+	import { accountLayoutText } from "./accountCodecMacro";
+
+	export function accountLayoutOf<T>(): string {
+		return accountLayoutText<T>();
+	}
+}
+
+@inline export function scratchElements<T>(address: uint64): Ptr<T[SCRATCH_MAX_COUNT]> {
+	return address as Ptr<T[SCRATCH_MAX_COUNT]>;
+}
+
 export function failWith(error: ProgramError): void {
 	if (msSolResult() == 0) { msSolSetResult(error.code); }
 }
