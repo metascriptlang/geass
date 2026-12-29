@@ -21,7 +21,8 @@ function increment(): Result<uint64, ProgramError> {
 const ADD_CODE = "$ msc add geass@git:github.com/metascriptlang/geass@v0.1.0";
 const TOOLCHAIN_CODE = "$ sh -c \"$(curl -sSfL https://release.anza.xyz/stable/install)\"
 $ cargo-build-sbf --install-only --tools-version v1.57";
-const CHECK_CODE = "$ msc --version
+const CHECK_CODE = "$ msc init hello && cd hello && msc run
+hello, metascript!
 $ solana --version";
 
 export function GettingStarted(): NeonNode {
@@ -75,7 +76,7 @@ export function GettingStarted(): NeonNode {
 			<M t="MSC_SBF_CLANG" /> names another clang when you keep several versions.
 		</P>
 		<Heading at="check" title="Check that it works" />
-		<P>In a new terminal, both commands print a version:</P>
+		<P>In a new terminal, a new project runs and Solana's tools print their version:</P>
 		<Sample code={CHECK_CODE} />
 		<Heading at="first-program" title="Your first program" />
 		<P>

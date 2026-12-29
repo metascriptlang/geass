@@ -62,9 +62,8 @@ export function Security(): NeonNode {
 		<Heading at="always-on" title="Checks that stay on" />
 		<P>
 			An index out of range, a division by zero and a cast to a signed type that does
-			not hold the value stop the program. One cast does not stop yet: a{" "}
-			<M t="uint64" /> past 2⁶³ cast to <M t="int64" /> becomes negative, so compare
-			it first. The flag that drops those checks is refused for a program:
+			not hold the value stop the program. The flag that drops those checks is refused
+			for a program:
 		</P>
 		<Sample code={DANGER_CODE} />
 		<Heading at="narrowing" title="An unsigned cast keeps the low bits" />

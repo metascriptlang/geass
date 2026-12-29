@@ -229,8 +229,8 @@ export function Troubleshooting(): NeonNode {
 				b="An account has a fixed size. A string becomes a uint8[32] with its length beside it, a growing list a fixed array with a count. The error points at createPda or accounts<T>(), not at the field"
 			/>
 			<Row
-				a="Macro 'accounts' failed: attempt to access a nil address"
-				b="The account type is a class. Write it as an export struct"
+				a="'Counter' is a class, and an account type is a struct"
+				b="An account has a fixed layout. Declare the type with export struct"
 			/>
 			<Row
 				a="Optional field 'label?' in struct"
