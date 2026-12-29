@@ -408,6 +408,7 @@ export macro anchorIdl(spec: Node): Node {
 	const typeZeroCopy: boolean[] = [];
 	const typeFields: string[][] = [];
 	const typeFieldTypes: string[][] = [];
+	const typeFieldCounts: int32[][] = [];
 	let a = 0;
 	while (a < accountTypes.length) {
 		typeNames.push(accountTypes[a].name);
@@ -442,6 +443,7 @@ export macro anchorIdl(spec: Node): Node {
 		}
 		typeFields.push(fields);
 		typeFieldTypes.push(fieldTypes);
+		const counts: int32[] = [];
 		const zeroCopy = typeZeroCopy[d];
 		json = json + (d > 0 ? "," : "") + "{\"name\":\"" + typeName + "\"";
 		if (zeroCopy) { json = json + ",\"serialization\":\"bytemuck\",\"repr\":{\"kind\":\"c\"}"; }
@@ -451,16 +453,15 @@ export macro anchorIdl(spec: Node): Node {
 			const written = fieldTypes[f];
 			const open = written.indexOf("[");
 			const element = open < 0 ? written : written.slice(0, open);
-			let count = "";
-			if (open >= 0) {
-				count = written.slice(open + 1, written.length - 1);
-				if (count == "" || element.indexOf("[") >= 0) {
-					error("anchorIdl: field '" + fields[f] + "' of '" + typeName + "' has type '" +
-						written + "'; an account or event field array must be one T[N]", spec);
-				}
-			}
 			const held = laidOut!.typExprFieldTypes[f];
-			const one = held.kind == NodeKind.TypeArray ? held.typExprElement : held;
+			const isArray = held.kind == NodeKind.TypeArray;
+			if (open >= 0 && (!isArray || held.typExprSize < 0 || written.indexOf("[", open + 1) >= 0)) {
+				error("anchorIdl: field '" + fields[f] + "' of '" + typeName + "' has type '" +
+					written + "'; an account or event field array must be one T[N]", spec);
+			}
+			const count = isArray ? held.typExprSize as int32 : 1;
+			counts.push(count);
+			const one = isArray ? held.typExprElement : held;
 			const holder = "field '" + fields[f] + "' of '" + typeName + "' has type '" + written + "'";
 			let idlType = "";
 			if (element == "uint8") { idlType = "\"u8\""; }
@@ -516,12 +517,13 @@ export macro anchorIdl(spec: Node): Node {
 					typeZeroCopy.push(zeroCopy);
 				}
 			}
-			if (count != "") { idlType = "{\"array\":[" + idlType + "," + count + "]}"; }
+			if (isArray) { idlType = "{\"array\":[" + idlType + "," + count + "]}"; }
 			json = json + (f > 0 ? "," : "") + "{\"name\":\"" + snakeCase(fields[f]) +
 				"\",\"type\":" + idlType + "}";
 			f = f + 1;
 		}
 		json = json + "]}}";
+		typeFieldCounts.push(counts);
 		d = d + 1;
 	}
 	let progress = true;
@@ -544,7 +546,7 @@ export macro anchorIdl(spec: Node): Node {
 				const written = typeFieldTypes[l][f];
 				const open = written.indexOf("[");
 				const element = open < 0 ? written : written.slice(0, open);
-				const count = open < 0 ? 1 : written.slice(open + 1, written.length - 1).parseInt();
+				const count = typeFieldCounts[l][f];
 				let size = 0;
 				let align = 1;
 				if (element == "uint8" || element == "int8" || element == "boolean") { size = 1; }
@@ -600,7 +602,7 @@ export macro anchorIdl(spec: Node): Node {
 							"the fields back to back: order the fields by alignment or add an " +
 							"explicit padding field", spec);
 					}
-					offset = aligned + size * (count as int32);
+					offset = aligned + size * count;
 					if (align > structAlign) { structAlign = align; }
 				}
 				f = f + 1;

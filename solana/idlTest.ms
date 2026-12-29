@@ -171,6 +171,26 @@ function gaugeIdl(): string {
 	});
 }
 
+enum BoardOp { Seat }
+
+const BOARD_SEATS: int32 = 3;
+
+struct Board {
+	seats: uint8[BOARD_SEATS];
+	turns: uint8[5];
+	round: uint64;
+}
+
+function boardIdl(): string {
+	return anchorIdl<BoardOp>({
+		name: "board",
+		Seat: [PayerAccounts],
+		accounts: [Board],
+		events: [],
+		errors: "",
+	});
+}
+
 when (!testBuild) {
 	console.log(pdaSeedsIdl());
 }
@@ -185,6 +205,11 @@ test "an instruction given no accounts struct has no accounts and no args" {
 test "a float32 and a float64 field are the IDL's f32 and f64" {
 	assert gaugeIdl().indexOf("\"fields\":[{\"name\":\"reading\",\"type\":\"f64\"}," +
 		"{\"name\":\"scale\",\"type\":\"f32\"},{\"name\":\"count\",\"type\":\"u32\"}]") >= 0;
+}
+
+test "an array field whose length is a named constant has that length" {
+	assert boardIdl().indexOf("\"fields\":[{\"name\":\"seats\",\"type\":{\"array\":[\"u8\",3]}}," +
+		"{\"name\":\"turns\",\"type\":{\"array\":[\"u8\",5]}},{\"name\":\"round\",\"type\":\"u64\"}]") >= 0;
 }
 
 test "a float32 and a float64 argument are the IDL's f32 and f64" {
