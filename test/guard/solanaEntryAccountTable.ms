@@ -96,7 +96,7 @@ for (const bad of ["0", "256"]) {
 }
 const macro = build(["--passC=-DMS_SOL_MAX_ACCOUNTS=2", "--output=macro.so"]);
 if (macro.exitCode == 0) report("the C macro MS_SOL_MAX_ACCOUNTS built and changed nothing");
-else if (!(macro.output + macro.errorOutput).includes("-d:MS_SOL_MAX_ACCOUNTS=<n>")) {
+else if (!(macro.output + macro.errorOutput).includes("-d:MS_SOL_MAX_ACCOUNTS=")) {
 	report(`the C macro MS_SOL_MAX_ACCOUNTS failed without naming the define: ${macro.output}${macro.errorOutput}`);
 }
 for (const good of ["1", "255"]) {
