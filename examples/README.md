@@ -19,10 +19,10 @@ msc test src/index.test.ms              # in the host simulator: no validator, w
 msc build --os=solana --release         # to sBPF
 ```
 
-Before you deploy a copy:
+To make a copy yours:
 
-- Its `build.ms` takes Geass from this repository (`file:../..`). Replace that line's value with
-  `git:github.com/metascriptlang/geass@main`.
+- Its `build.ms` takes Geass from this repository (`file:../..`). In the copy, run
+  `msc add geass@git:github.com/metascriptlang/geass@main`, which replaces that line and writes the lockfile.
 - Its `programId` is a placeholder. Make a keypair, put its address there and name the file as `programKeypair`; the
   build then stops when the two disagree.
 
