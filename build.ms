@@ -18,6 +18,7 @@ function tested(file: string, args: string[] = []): LazyPath {
 	return testOf({ entry: path(file), testsInDir: true, args, ...COMPILES }).captureStdOut();
 }
 
+const starters = ["counter", "vault", "poll", "profile"];
 const onC = [
 	"solana/test.ms", "solana/hostTest.ms", "solana/token.ms", "solana/index.ms", "solana/vrf.ms", "solana/idlTest.ms",
 	"solana/simulatorProgramsTest.ms", "solana/simulatorTokenTest.ms", "solana/simulatorInvokeTest.ms",
@@ -25,7 +26,7 @@ const onC = [
 	"examples/escrow/program.ms", "examples/escrow/idl.cms", "examples/anchorBench/helloworld/program.ms",
 	"examples/anchorBench/vault/hostTest.ms",
 	"test/solanaFrames.ms", "test/solanaSyscalls.ms",
-];
+].concat(starters.map((name: string): string => `examples/${name}/src/index.test.ms`));
 const onJs = [
 	"solana/memoryMachineTest.jms", "solana/kernelTest.jms", "solana/memoryViewTest.jms", "solana/typedViewTest.jms",
 ];
@@ -43,7 +44,7 @@ const everyTestRuns = runArtifact(executable({ entry: path("test/everyTestRuns.m
 for (const report of testReports) everyTestRuns.addFileArg(report);
 everyTestRuns.addArgs(["--"]);
 for (const source of glob("solana/*").concat(glob("arbitrum/*")).concat(glob("test/*.ms")).concat(glob("examples/escrow/*ms"))
-	.concat(glob("examples/onchainCounter/*.ms")).concat(glob("examples/anchorBench/*/*.ms"))) everyTestRuns.addFileArg(source);
+	.concat(glob("examples/onchainCounter/*.ms")).concat(glob("examples/anchorBench/*/*.ms")).concat(glob("examples/*/src/*.ms"))) everyTestRuns.addFileArg(source);
 
 const guardRunner = executable({ entry: path("test/runGuard.ms") });
 
@@ -92,7 +93,7 @@ function program(entry: string, args: string[], name: string): LazyPath {
 	return built;
 }
 
-const replaySources = glob("tools/solana/*.mjs").concat([path("tools/solana/package-lock.json")]);
+const replaySources = glob("tools/solana/*.mjs").concat([path("tools/solana/package-lock.json")]).concat(glob("examples/*/build.ms"));
 
 function replayed(script: string, programs: LazyPath[], prefixes: string[] = programs.map((): string => "")): BuildNode {
 	const c = systemCommand(["node", path(`tools/solana/${script}.mjs`)], {
@@ -150,6 +151,11 @@ export const svm = step({
 		replayed("escrow", [program("examples/escrow/program.ms", [], "escrowDebug"), escrowIdl]),
 		replayed("escrow", [escrow, escrowIdl]),
 		replayed("codamaPdaCheck", [escrowIdl]),
+		replayed(
+			"starters",
+			starters.map((name: string): LazyPath => program(`examples/${name}/src/index.ms`, [RELEASE], name)),
+			starters.map((name: string): string => `${name}=`),
+		),
 		replayed("foreignDeploy", benchmarkPrograms.concat([escrow]), suites.concat(["escrow"]).map((suite: string): string => `${suite}=`)),
 		replayed("fixedArgumentArrays", [
 			program("test/guard/fixtures/solanaFixedArgumentArrays.ms", [RELEASE], "fixedArgumentArrays"),
