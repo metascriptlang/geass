@@ -1,4 +1,4 @@
-// GUARD-OS solana
+// GUARD-OS bare --cpu=sbf
 // GUARD-CHECK-FAIL Module 'geass/solana' has no export 'writablePda'
 // GUARD-CHECK-FAIL Module 'geass/solana/typed' has no export 'writablePda'
 // GUARD-CHECK-FAIL Module 'geass/solana/typed' has no export 'writablePdaProofFailure'

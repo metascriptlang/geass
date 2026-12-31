@@ -1,4 +1,4 @@
-// GUARD-OS solana
+// GUARD-OS bare --cpu=sbf
 // GUARD-CHECK-FAIL accounts<Own>(): field 'target' is a WritablePda with no @seeds
 // GUARD-CHECK-FAIL accounts<Inherits>(): field 'target' is a WritablePda with no @seeds
 // GUARD-CHECK-FAIL accounts<Deep>(): field 'target' is a WritablePda with no @seeds

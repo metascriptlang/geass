@@ -1,4 +1,4 @@
-// GUARD-OS solana
+// GUARD-OS bare --cpu=sbf
 // GUARD-CHECK-FAIL accounts<ThinTake>(): @hasOne on field 'vault': 'vault' must be Owned<T>, Mutable<T> or Delegated<T> of a struct with a field 'owner'
 // A decorator names a field of the struct the account was declared with: ThinTake's vault holds a ThinVault without
 // an owner, and the ThinVault declared here, which has one, does not answer for it.

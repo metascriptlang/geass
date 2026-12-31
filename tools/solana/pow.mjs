@@ -2,7 +2,7 @@ import { check, finish, openProgram, sendTransaction } from "./svm.mjs";
 
 const [programPath] = process.argv.slice(2);
 if (!programPath) {
-	console.error("usage: node pow.mjs <powProbe.so>   (msc build tools/solana/powProbe.ms --os=solana --release --output=powProbe.so)");
+	console.error("usage: node pow.mjs <powProbe.so>   (msc build tools/solana/powProbe.ms --os=bare --cpu=sbf --release --output=powProbe.so)");
 	process.exit(2);
 }
 

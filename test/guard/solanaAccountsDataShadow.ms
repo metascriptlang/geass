@@ -1,4 +1,4 @@
-// GUARD-OS solana
+// GUARD-OS bare --cpu=sbf
 // accounts<T>() verifies an account as the type its field was declared with, whatever that type's name
 // means where it is called. Each call below is given a struct of another module while this module
 // declares the argument's name: ahead of the import with the same fields at other offsets, after

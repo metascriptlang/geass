@@ -1,4 +1,4 @@
-// GUARD-OS solana
+// GUARD-OS bare --cpu=sbf
 // GUARD-CHECK-FAIL accounts<EarlyChild>(): 'EarlyChild' extends 'PinnedEarly', whose fields accounts<T>() cannot read: 'PinnedEarly' names the struct 'PinnedEarly' of
 // GUARD-CHECK-FAIL accounts<LateChild>(): 'LateChild' extends 'PinnedLate', whose fields accounts<T>() cannot read: 'PinnedLate' names the struct 'PinnedLate' of
 // GUARD-CHECK-FAIL accounts<OpenChild>(): 'OpenChild' extends 'OpenBase', whose fields accounts<T>() cannot read: 'OpenBase' names the struct 'OpenBase' of

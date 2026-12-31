@@ -11,7 +11,7 @@ import { SYSTEM, TOKEN, concat, keypair, sendTransaction, u64 } from "./svm.mjs"
 
 const [programPath] = process.argv.slice(2);
 if (!programPath) {
-	console.error("usage: node tokenOps.mjs <tokenOpsProbe.so>   (msc build tools/solana/tokenOpsProbe.ms --os=solana --release --output=tokenOpsProbe.so)");
+	console.error("usage: node tokenOps.mjs <tokenOpsProbe.so>   (msc build tools/solana/tokenOpsProbe.ms --os=bare --cpu=sbf --release --output=tokenOpsProbe.so)");
 	process.exit(2);
 }
 

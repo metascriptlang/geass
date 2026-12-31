@@ -1,4 +1,4 @@
-// GUARD-OS solana
+// GUARD-OS bare --cpu=sbf
 // GUARD-CHECK-FAIL solanaSignedPdaRefused.ms:20:
 // GUARD-CHECK-FAIL solanaSignedPdaRefused.ms:21:
 // GUARD-CHECK-FAIL solanaSignedPdaRefused.ms:22:

@@ -1,4 +1,4 @@
-// GUARD-OS solana
+// GUARD-OS bare --cpu=sbf
 // GUARD-CHECK-FAIL discriminator(this typeof Pet) does not hash its own name: write accountDiscriminator("Pet")
 // GUARD-CHECK-FAIL discriminator(this typeof Hen) does not hash its own name: write accountDiscriminator("Hen")
 // A discriminator(this typeof Y) that returns accountDiscriminator("X") with X not Y gives Y the

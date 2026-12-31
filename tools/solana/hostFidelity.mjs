@@ -15,7 +15,7 @@ import { SYSTEM, concat, outcome, signedTransaction, u64 } from "./svm.mjs";
 
 const [programPath] = process.argv.slice(2);
 if (!programPath) {
-	console.error("usage: node hostFidelity.mjs <hostFidelityProbe.so>   (msc build tools/solana/hostFidelityProbe.ms --os=solana --release --output=hostFidelityProbe.so)");
+	console.error("usage: node hostFidelity.mjs <hostFidelityProbe.so>   (msc build tools/solana/hostFidelityProbe.ms --os=bare --cpu=sbf --release --output=hostFidelityProbe.so)");
 	process.exit(2);
 }
 

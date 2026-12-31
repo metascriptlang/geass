@@ -1,4 +1,4 @@
-// GUARD-OS solana
+// GUARD-OS bare --cpu=sbf
 // GUARD-CHECK-FAIL solanaPdaForgeRefused.ms:41:
 // GUARD-CHECK-FAIL solanaPdaForgeRefused.ms:42:
 // GUARD-CHECK-FAIL solanaPdaForgeRefused.ms:44:

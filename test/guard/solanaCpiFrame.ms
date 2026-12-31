@@ -1,4 +1,4 @@
-// GUARD-OS solana
+// GUARD-OS bare --cpu=sbf
 // The largest CPI shapes the std supports build for SBF inside the 4 KB frame: sixteen accounts
 // written at the call beside a 1 KB data buffer, a signed one, the maximum of sixty-four written at
 // the call beside a one-byte buffer, and the run-time lists behind invokeList (up to 64), commit,

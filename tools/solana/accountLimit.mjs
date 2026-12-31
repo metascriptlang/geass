@@ -4,7 +4,7 @@ import { check, finish, keypair, sendTransaction } from "./svm.mjs";
 
 const [limitedPath, defaultPath] = process.argv.slice(2);
 if (!limitedPath || !defaultPath) {
-	console.error("usage: node accountLimit.mjs <limit2.so> <default.so>   (msc build tools/solana/accountLimitProbe.ms --os=solana --release [-d:MS_SOL_MAX_ACCOUNTS=2] --output=…)");
+	console.error("usage: node accountLimit.mjs <limit2.so> <default.so>   (msc build tools/solana/accountLimitProbe.ms --os=bare --cpu=sbf --release [-d:MS_SOL_MAX_ACCOUNTS=2] --output=…)");
 	process.exit(2);
 }
 

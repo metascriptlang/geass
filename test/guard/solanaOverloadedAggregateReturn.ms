@@ -1,4 +1,4 @@
-// GUARD-OS solana
+// GUARD-OS bare --cpu=sbf
 // An overloaded std function that returns a struct builds for SBF as an initializer and as a try
 // operand: scheduleTask in both overloads, requestRandomness with a callback list and with one
 // account (signed or not), commit and commitAndUndelegate.

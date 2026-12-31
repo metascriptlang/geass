@@ -1,4 +1,4 @@
-// GUARD-OS solana
+// GUARD-OS bare --cpu=sbf
 // GUARD-CHECK-FAIL solanaCpiAccountLimit.ms:14:
 // GUARD-CHECK-FAIL a CPI lists at most 64 accounts, the runtime's limit on the account infos it takes, and the list has 65
 // A CPI written at the call lists at most sixty-four accounts, the runtime's limit on the account infos

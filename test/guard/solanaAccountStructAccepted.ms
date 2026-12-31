@@ -1,4 +1,4 @@
-// GUARD-OS solana
+// GUARD-OS bare --cpu=sbf
 import {
 	Delegated, Discriminator, Mutable, Owned, ProgramError, Pubkey, Signer, Writable, WritableSigner, accountDiscriminator,
 	accounts, bump, create, createPda, failWith, hasOne, mutable, seeds,

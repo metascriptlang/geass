@@ -77,8 +77,8 @@ function skip(why: string): void {
 
 function elf(label: string, fixture: string, expected: uint8[]): void {
 	const output = `${dir}/${label}.so`;
-	const built = run(["build", fixture, "--os=solana", "--release", `--output=${output}`]);
-	if (built.exitCode != 0 && (built.output + built.errorOutput).includes("--os=solana requires ")) skip("no SBF toolchain on this host");
+	const built = run(["build", fixture, "--os=bare", "--cpu=sbf", "--release", `--output=${output}`]);
+	if (built.exitCode != 0 && (built.output + built.errorOutput).includes("--os=bare --cpu=sbf requires ")) skip("no SBF toolchain on this host");
 	if (!succeeded(built)) {
 		report(`${label}: build failed: ${built.output}${built.errorOutput}`);
 		return;

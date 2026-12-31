@@ -4,7 +4,7 @@ import { TOKEN, check, concat, finish, keypair, sendTransaction, u64 } from "./s
 
 const [programPath] = process.argv.slice(2);
 if (!programPath) {
-	console.error("usage: node tokenInterface.mjs <tokenInterfaceProbe.so>   (msc build tools/solana/tokenInterfaceProbe.ms --os=solana --release --output=tokenInterfaceProbe.so)");
+	console.error("usage: node tokenInterface.mjs <tokenInterfaceProbe.so>   (msc build tools/solana/tokenInterfaceProbe.ms --os=bare --cpu=sbf --release --output=tokenInterfaceProbe.so)");
 	process.exit(2);
 }
 

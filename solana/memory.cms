@@ -8,8 +8,8 @@ const MS_SOL_ACCOUNT_HEADER_SIZE: uint64 = 88;
 const MS_SOL_BORROW_OFFSET: uint64 = 4;
 const MS_SOL_CLAIMED_RECORD: uint8 = 1;
 
-when (solana) {
-	export extern struct SolContext from "msSolanaContext" {
+when (sbf) {
+	export extern struct SolContext from "msSbfContext" {
 		result: uint64;
 		arenaUsed: uint64;
 		accountCount: uint64;
@@ -17,9 +17,9 @@ when (solana) {
 		instructionData: uint64;
 		rent: uint64[3];
 	}
-	export extern function msSolContext(): Ptr<SolContext> from "msSolanaCurrentContext";
+	export extern function msSolContext(): Ptr<SolContext> from "msSbfCurrentContext";
 } else {
-	@exportName("msSolanaContext")
+	@exportName("msSbfContext")
 	export struct SolContext {
 		input: uint64;
 		result: uint64;
@@ -36,7 +36,7 @@ when (solana) {
 	extern function msSolHostContext(): uint64;
 
 	@inline export function msSolContext(): Ptr<SolContext> {
-		@emit("_Static_assert(offsetof(msSolanaContext, rent) == 72 && sizeof(msSolanaContext) == 96, \"geass/solana/simulatorHost.ms and simulatorContext.ms hold these offsets as constants\");");
+		@emit("_Static_assert(offsetof(msSbfContext, rent) == 72 && sizeof(msSbfContext) == 96, \"geass/solana/simulatorHost.ms and simulatorContext.ms hold these offsets as constants\");");
 		return msSolHostContext() as Ptr<SolContext>;
 	}
 }
@@ -90,7 +90,7 @@ when (solana) {
 	(address as Ptr<uint8>)[MS_SOL_BORROW_OFFSET] = MS_SOL_CLAIMED_RECORD;
 }
 
-when (solana) {
+when (sbf) {
 	export { msSolCompare, msSolCopy, msSolFill } from "./syscalls";
 } else {
 	@codegenDecl("$# $#$#")
@@ -150,8 +150,8 @@ when (solana) {
 	if (next < count) {
 		end = table[next];
 	} else {
-		when (solana) {
-			if ((MS_SOLANA_INPUT_START as Ptr<uint64>)[0] != count) { return 0; }
+		when (sbf) {
+			if ((MS_SBF_INPUT_START as Ptr<uint64>)[0] != count) { return 0; }
 		} else {
 			if ((context.input as Ptr<uint64>)[0] != count) { return 0; }
 		}
@@ -159,8 +159,8 @@ when (solana) {
 	return end - 8 * (next - index) - (record + MS_SOL_ACCOUNT_HEADER_SIZE);
 }
 
-when (solana) {
-	extern const MS_SOLANA_INPUT_START: uint64;
+when (sbf) {
+	extern const MS_SBF_INPUT_START: uint64;
 
 	@inline export function msSolHostRaise(code: uint64, text: string): void {
 		trap();

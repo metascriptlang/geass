@@ -1,6 +1,6 @@
-// GUARD-OS solana
+// GUARD-OS bare --cpu=sbf
 // The Hydra crank helpers link for SBF, signed by a sponsor PDA and unsigned, inside the 4 KB frame.
-// RED MEANS: createCrank or cancelCrank no longer builds for --os=solana.
+// RED MEANS: createCrank or cancelCrank no longer builds for --os=bare --cpu=sbf.
 import {
 	AccountMeta,
 	ProgramError,

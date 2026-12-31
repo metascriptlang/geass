@@ -1,4 +1,4 @@
-// GUARD-OS solana
+// GUARD-OS bare --cpu=sbf
 // GUARD-CHECK-FAIL solanaSeedListRequired.ms:21:
 // GUARD-CHECK-FAIL solanaSeedListRequired.ms:22:
 // GUARD-CHECK-FAIL solanaSeedListRequired.ms:23:

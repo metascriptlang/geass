@@ -1,4 +1,4 @@
-// GUARD-OS solana
+// GUARD-OS bare --cpu=sbf
 // GUARD-CHECK-FAIL solanaBufferNotHoldable.ms:7:
 // GUARD-CHECK-FAIL has no export 'BorshBuffer'
 // Instruction bytes are written by functions over a stack array and an offset, so no value an author can

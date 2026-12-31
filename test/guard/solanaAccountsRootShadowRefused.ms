@@ -1,4 +1,4 @@
-// GUARD-OS solana
+// GUARD-OS bare --cpu=sbf
 // GUARD-CHECK-FAIL accounts<PinnedEarly>(): accounts<T>() reads the declaration of 'PinnedEarly' by its name, and where it is called that name means another struct, 'PinnedEarly' of
 // GUARD-CHECK-FAIL accounts<PinnedLate>(): accounts<T>() reads the declaration of 'PinnedLate' by its name, and where it is called that name means another struct, 'PinnedLate' of
 // GUARD-CHECK-FAIL accounts<PinnedTwin>(): accounts<T>() reads the declaration of 'PinnedTwin' by its name, and where it is called that name means another struct, 'PinnedTwin' of

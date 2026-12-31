@@ -1,4 +1,4 @@
-// GUARD-OS solana
+// GUARD-OS bare --cpu=sbf
 // GUARD-CHECK-FAIL instruction<CaseOp>(): members 'TakeAll' and 'takeAll' have the same discriminator, of the instruction names 'take_all' and 'take_all'
 // GUARD-CHECK-FAIL instruction<AcronymOp>(): members 'InitNFT' and 'InitNft' have the same discriminator, of the instruction names 'init_nft' and 'init_nft'
 // GUARD-CHECK-FAIL instruction<SpreadOp>(): members 'Close' and 'close' have the same discriminator, of the instruction names 'close' and 'close'

@@ -51,7 +51,7 @@ export function wideRemainder(dividend: int64, divisor: int64): int64 {
 	return wideSigned(wideMagnitudeOf(dividend) % wideMagnitudeOf(divisor), dividend < 0);
 }
 
-when (solana) {
+when (sbf) {
 	@inline
 	export function `/`(this dividend: int32, divisor: int32): int32 {
 		return quotient(dividend, divisor);

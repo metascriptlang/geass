@@ -62,10 +62,11 @@ function program(label: string, source: string, defines: string[], wantSha: bool
 	const args: string[] = ["build"];
 	for (const d of defines) args.push(d);
 	args.push(source);
-	args.push("--os=solana");
+	args.push("--os=bare");
+			args.push("--cpu=sbf");
 	args.push(`--output=${output}`);
 	const built = run(args);
-	if (built.exitCode != 0 && (built.output + built.errorOutput).includes("--os=solana requires ")) skip("no SBF toolchain on this host");
+	if (built.exitCode != 0 && (built.output + built.errorOutput).includes("--os=bare --cpu=sbf requires ")) skip("no SBF toolchain on this host");
 	if (!succeeded(built)) {
 		report(`${label}: build failed: ${built.output}${built.errorOutput}`);
 		return;

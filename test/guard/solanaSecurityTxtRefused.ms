@@ -1,4 +1,4 @@
-// GUARD-OS solana
+// GUARD-OS bare --cpu=sbf
 // GUARD-CHECK-FAIL securityTxt: required field 'policy' is missing
 // GUARD-CHECK-FAIL securityTxt: unknown field 'project_url'; the fields are name, projectUrl, contacts, policy
 // GUARD-CHECK-FAIL securityTxt: field 'contacts' contains a NUL byte

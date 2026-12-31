@@ -1,9 +1,9 @@
-// GUARD-OS solana
+// GUARD-OS bare --cpu=sbf
 // The well-known program ids are module consts initialized by a @comptime call
 // (Nim `evalAtCompileTime` on an `sfCompileTime` callee, NIM-REF CT-32): imported
 // from geass/solana they compare in the entry, serve as a CPI's program argument and
 // are read through `P.id()` in a generic, and no writable global reaches the SBF link.
-// RED MEANS: an id const stopped folding under --os=solana (E02) or std went back to
+// RED MEANS: an id const stopped folding under --os=bare --cpu=sbf (E02) or std went back to
 // a function that is not folded at the use.
 import {
 	CLOCK_ID,

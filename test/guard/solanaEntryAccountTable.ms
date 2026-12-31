@@ -33,7 +33,7 @@ ensureDir(dir);
 writeFile(`${dir}/prog.ms`, "import { instructionData, logU64 } from \"geass/solana\";\nfunction main(): void { logU64(instructionData().length as uint64); }\nmain();\n");
 
 function build(args: string[]): ExecFileResult {
-	const all: string[] = ["build", "prog.ms", "--os=solana"];
+	const all: string[] = ["build", "prog.ms", "--os=bare", "--cpu=sbf"];
 	for (const a of args) all.push(a);
 	return execFileResult(msc, all, dir);
 }
@@ -81,7 +81,7 @@ if (declared >= 0 && parsed >= 0 && started >= 0 && !(declared < parsed && parse
 if (failed != 0) exit(1);
 
 const probe = build(["--output=default.so"]);
-if (probe.exitCode != 0 && (probe.output + probe.errorOutput).includes("--os=solana requires ")) {
+if (probe.exitCode != 0 && (probe.output + probe.errorOutput).includes("--os=bare --cpu=sbf requires ")) {
 	console.log("GUARD-SKIP no SBF toolchain on this host");
 	exit(0);
 }

@@ -2,7 +2,7 @@ import { check, finish, openProgram, sendTransaction } from "./svm.mjs";
 
 const [programPath] = process.argv.slice(2);
 if (!programPath) {
-	console.error("usage: node logText.mjs <logTextProbe.so>   (msc build tools/solana/logTextProbe.ms --os=solana --release --output=logTextProbe.so)");
+	console.error("usage: node logText.mjs <logTextProbe.so>   (msc build tools/solana/logTextProbe.ms --os=bare --cpu=sbf --release --output=logTextProbe.so)");
 	process.exit(2);
 }
 

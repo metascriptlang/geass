@@ -1,4 +1,4 @@
-// GUARD-OS solana
+// GUARD-OS bare --cpu=sbf
 // GUARD-CHECK-FAIL emit<Paid>(value): 'refund' is a Refunded, not a Paid
 // GUARD-CHECK-FAIL emit<Paid>(value): 'twin' is a PaidTwin, not a Paid
 // GUARD-CHECK-FAIL emit<Paid>(value): 'tipped' is a PaidWithTip, not a Paid

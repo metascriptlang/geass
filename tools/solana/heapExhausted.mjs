@@ -6,7 +6,7 @@ import { check, finish, keypair, openProgram, sendTransaction } from "./svm.mjs"
 
 const [programPath] = process.argv.slice(2);
 if (!programPath) {
-	console.error("usage: node heapExhausted.mjs <heapProbe.so>   (msc build tools/solana/heapProbe.ms --os=solana --output=heapProbe.so)");
+	console.error("usage: node heapExhausted.mjs <heapProbe.so>   (msc build tools/solana/heapProbe.ms --os=bare --cpu=sbf --output=heapProbe.so)");
 	process.exit(2);
 }
 

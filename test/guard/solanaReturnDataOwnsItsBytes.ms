@@ -1,4 +1,4 @@
-// GUARD-OS solana
+// GUARD-OS bare --cpu=sbf
 // GUARD-CHECK-FAIL solanaReturnDataOwnsItsBytes.ms:12:
 // GUARD-CHECK-FAIL is not assignable to type 'Bytes'
 // The return data is a value that owns its 1024 bytes, as the reference's ReturnData does, so it holds no

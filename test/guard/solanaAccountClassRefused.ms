@@ -1,4 +1,4 @@
-// GUARD-OS solana
+// GUARD-OS bare --cpu=sbf
 // GUARD-CHECK-FAIL 'OwnedClass' is a class, and an account type is a struct, a fixed wire layout: declare it with 'struct' instead of 'class'
 // GUARD-CHECK-FAIL 'MutableClass' is a class, and an account type is a struct, a fixed wire layout: declare it with 'struct' instead of 'class'
 // GUARD-CHECK-FAIL 'DelegatedClass' is a class, and an account type is a struct, a fixed wire layout: declare it with 'struct' instead of 'class'

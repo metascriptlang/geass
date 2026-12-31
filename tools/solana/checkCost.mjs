@@ -12,7 +12,7 @@ import { SYSTEM, TOKEN, check, concat, finish, keypair, sendTransaction, u64 } f
 
 const [programPath, controlPath] = process.argv.slice(2);
 if (!programPath) {
-	console.error("usage: node checkCost.mjs <checkProbe.so> [<control checkProbe.so>]   (msc build tools/solana/checkProbe.ms --os=solana --output=checkProbe.so)");
+	console.error("usage: node checkCost.mjs <checkProbe.so> [<control checkProbe.so>]   (msc build tools/solana/checkProbe.ms --os=bare --cpu=sbf --output=checkProbe.so)");
 	process.exit(2);
 }
 

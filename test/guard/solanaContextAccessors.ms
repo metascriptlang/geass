@@ -1,6 +1,6 @@
-// The account table, instruction data and result accessors of an `--os=solana` program are SDK
+// The account table, instruction data and result accessors of an `--os=bare --cpu=sbf` program are SDK
 // functions (`geass/solana/kernel.cms`), each a `static inline` copy in the module that calls it, and they
-// read the program context through the C struct `msSolanaContext`, so the C compiler forwards the entry's
+// read the program context through the C struct `msSbfContext`, so the C compiler forwards the entry's
 // stores to them. A table slot read as zero is declared impossible with `__builtin_unreachable`, as the
 // pre-port header did: the `unreachable` statement is a raise, a call on every account read.
 //
@@ -31,7 +31,7 @@ removeAll(dir);
 ensureDir(dir);
 writeFile(`${dir}/prog.ms`, "import { account, logU64 } from \"geass/solana\";\nfunction main(): void { const first = account(0); if (first.ok) { logU64(1); } }\nmain();\n");
 
-const built = execFileResult(msc, ["build", "prog.ms", "--os=solana", "--release", "--emit=c"], dir);
+const built = execFileResult(msc, ["build", "prog.ms", "--os=bare", "--cpu=sbf", "--release", "--emit=c"], dir);
 if (!succeeded(built)) {
 	report(`--emit=c failed: ${built.output}${built.errorOutput}`);
 	exit(1);
@@ -57,7 +57,7 @@ function accessor(): string {
 const body = accessor();
 if (body == "") report("no SDK function msSolAccountAt is emitted as a static inline in a module");
 else {
-	if (!body.contains("msSolanaCurrentContext()")) report("msSolAccountAt does not take the context from msSolanaCurrentContext()");
+	if (!body.contains("msSbfCurrentContext()")) report("msSolAccountAt does not take the context from msSbfCurrentContext()");
 	if (!body.contains(".accountTable)[")) report("msSolAccountAt does not read the table through the context struct");
 	if (!body.contains("__builtin_unreachable")) report("a table slot of zero is not declared impossible with __builtin_unreachable");
 	if (body.contains("msRaiseUnreachable")) report("a table slot of zero raises: a call on every account read");

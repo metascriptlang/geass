@@ -2,7 +2,7 @@ import { check, finish, openProgram, sendTransaction } from "./svm.mjs";
 
 const [programPath] = process.argv.slice(2);
 if (!programPath) {
-	console.error("usage: node arrayCount.mjs <arrayCountProbe.so>   (msc build tools/solana/arrayCountProbe.ms --os=solana --release --output=arrayCountProbe.so)");
+	console.error("usage: node arrayCount.mjs <arrayCountProbe.so>   (msc build tools/solana/arrayCountProbe.ms --os=bare --cpu=sbf --release --output=arrayCountProbe.so)");
 	process.exit(2);
 }
 

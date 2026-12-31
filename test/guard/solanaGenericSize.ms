@@ -246,8 +246,8 @@ ensureDir(dir);
 writeFile(`${dir}/probe.ms`, probeSource());
 
 const objects = `${dir}/objects`;
-const built = execFileResult(msc, ["build", "probe.ms", "--os=solana", "--lto=off", `--cache-dir=${objects}`, `--output=${program}`], dir);
-if (built.exitCode != 0 && (built.output + built.errorOutput).includes("--os=solana requires ")) skip("no SBF toolchain on this host");
+const built = execFileResult(msc, ["build", "probe.ms", "--os=bare", "--cpu=sbf", "--lto=off", `--cache-dir=${objects}`, `--output=${program}`], dir);
+if (built.exitCode != 0 && (built.output + built.errorOutput).includes("--os=bare --cpu=sbf requires ")) skip("no SBF toolchain on this host");
 if (!succeeded(built)) {
 	report(`the probe did not build: ${built.output}${built.errorOutput}`);
 	exit(1);

@@ -1,4 +1,4 @@
-// GUARD-OS solana
+// GUARD-OS bare --cpu=sbf
 // GUARD-CHECK-FAIL must be the last field
 import { Bytes, ProgramError, args, failWith } from "geass/solana";
 

@@ -1,4 +1,4 @@
-// GUARD-OS solana
+// GUARD-OS bare --cpu=sbf
 // An event of exactly 1024 bytes with its discriminator, the largest the stack buffer holds, builds.
 // RED MEANS: emit refuses an event that fits the buffer.
 import { Pubkey, emit, programId } from "geass/solana";

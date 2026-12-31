@@ -10,7 +10,6 @@ project({
 });
 
 const JS = "--target=js";
-const SBPF = "--os=solana";
 const RELEASE = "--release";
 const COMPILES = { maxRss: 1.2e9, maxRssIsEstimate: true };
 
@@ -85,7 +84,7 @@ const replayPackages = systemCommand(["npm", "ci", "--no-audit", "--no-fund"], {
 replayPackages.hasSideEffects = true;
 
 function program(entry: string, args: string[], name: string): LazyPath {
-	const argv: Arg[] = [mscExe(), "build", path(entry), SBPF];
+	const argv: Arg[] = [mscExe(), "build", path(entry), "--os=bare", "--cpu=sbf"];
 	for (const arg of args) argv.push(arg);
 	const c = systemCommand(argv, { expectExitCode: 0, description: `sBPF ${name}`, ...COMPILES });
 	const built = c.addPrefixedOutputFileArg("--output=", `${name}.so`);

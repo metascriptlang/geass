@@ -1,4 +1,4 @@
-// GUARD-OS solana
+// GUARD-OS bare --cpu=sbf
 // GUARD-CHECK-FAIL redefinition of 'msSecurityTxt'
 // A program carries one security.txt: a second declaration, in this module or another, would put two
 // blocks in the ELF for a reader to choose between, so the C symbol both declare is a redefinition.

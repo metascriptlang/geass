@@ -1,4 +1,4 @@
-// GUARD-OS solana
+// GUARD-OS bare --cpu=sbf
 // GUARD-CHECK-FAIL instruction<SignedOp>(): member 'Below' has the value -1
 // GUARD-CHECK-FAIL instruction<TwinOp>(): members 'Open' and 'Shut' have the same value 1
 // instruction<Op>() selects a member by its value and carries a failure as a negative number, so a

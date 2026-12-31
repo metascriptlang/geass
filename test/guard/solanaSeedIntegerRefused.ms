@@ -1,4 +1,4 @@
-// GUARD-OS solana
+// GUARD-OS bare --cpu=sbf
 // GUARD-CHECK-FAIL seed 2 has type uint64
 // GUARD-CHECK-FAIL seed 1 has type boolean
 // GUARD-CHECK-FAIL seed 2 has type Pair

@@ -1,4 +1,4 @@
-// GUARD-OS solana
+// GUARD-OS bare --cpu=sbf
 // GUARD-CHECK-FAIL in instantiation of 'scratchAddress<Named>'
 // GUARD-CHECK-FAIL in instantiation of 'scratchAddress<Listed>'
 // GUARD-CHECK-FAIL in instantiation of 'scratchAddress<Held>'

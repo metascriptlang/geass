@@ -15,7 +15,7 @@ export {
 	seedStageInPlace as msSolSeedStageInPlace,
 } from "./simulatorSeeds";
 
-when (solana) {
+when (sbf) {
 	import { msSolInvokeSigned } from "./syscalls";
 } else {
 	@codegenDecl("$# $#$#")
@@ -43,7 +43,7 @@ function invokeSyscall(instruction: uint64, infos: uint64, count: uint64, signer
 	return invokeSyscall(header, infos, count, signers, signerCount);
 }
 
-when (solana) {
+when (sbf) {
 	import { instructionDataOf, parseAccounts } from "./simulatorContext";
 
 	@emit("#ifdef MS_SOL_MAX_ACCOUNTS\n#error \"the account table is sized by -d:MS_SOL_MAX_ACCOUNTS=<n>: use it instead of --passC=-DMS_SOL_MAX_ACCOUNTS\"\n#endif");
@@ -68,7 +68,7 @@ when (solana) {
 	}
 }
 
-when (!solana) {
+when (!sbf) {
 	import "./simulatorCrypto";
 	import "./simulatorHost";
 	import "./simulatorInvoke";
@@ -144,12 +144,12 @@ import { msSolContext } from "./memory";
 	return msSolContext().result;
 }
 
-when (solana) {
-	extern const MS_SOLANA_ARENA_SIZE: uint64;
+when (sbf) {
+	extern const MS_SBF_ARENA_SIZE: uint64;
 	import { msArenaAlloc } from "std/core/system/heap/manual";
 
 	@inline export function msSolScratch(size: uint64): uint64 {
-		if (size > MS_SOLANA_ARENA_SIZE - msSolContext().arenaUsed) { return 0; }
+		if (size > MS_SBF_ARENA_SIZE - msSolContext().arenaUsed) { return 0; }
 		return msArenaAlloc(size) as uint64;
 	}
 
@@ -170,7 +170,7 @@ when (solana) {
 	} from "./syscalls";
 }
 
-when (!solana) {
+when (!sbf) {
 	import { msSolHostAlloc } from "./simulatorHost";
 	export { msSolHostRemainingComputeUnits as msSolRemainingComputeUnits, msSolHostScratch as msSolScratch } from "./simulatorHost";
 	import { msSolSpanAddress } from "./memory";
@@ -185,7 +185,7 @@ when (!solana) {
 }
 
 @inline export function msSolAlloc(size: uint64): uint64 {
-	when (solana) {
+	when (sbf) {
 		return msArenaAlloc(size) as uint64;
 	} else {
 		return msSolHostAlloc(size);

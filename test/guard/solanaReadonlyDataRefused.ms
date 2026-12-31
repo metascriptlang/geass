@@ -1,4 +1,4 @@
-// GUARD-OS solana
+// GUARD-OS bare --cpu=sbf
 // GUARD-CHECK-FAIL solanaReadonlyDataRefused.ms:29:
 // GUARD-CHECK-FAIL solanaReadonlyDataRefused.ms:30:
 // GUARD-CHECK-FAIL solanaReadonlyDataRefused.ms:31:

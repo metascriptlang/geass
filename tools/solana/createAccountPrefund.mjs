@@ -3,7 +3,7 @@ import { SYSTEM, check, finish, keypair, openProgram, sendTransaction } from "./
 
 const [programPath] = process.argv.slice(2);
 if (!programPath) {
-	console.error("usage: node createAccountPrefund.mjs <createAccountPrefundProbe.so>   (msc build tools/solana/createAccountPrefundProbe.ms --os=solana --release --output=createAccountPrefundProbe.so)");
+	console.error("usage: node createAccountPrefund.mjs <createAccountPrefundProbe.so>   (msc build tools/solana/createAccountPrefundProbe.ms --os=bare --cpu=sbf --release --output=createAccountPrefundProbe.so)");
 	process.exit(2);
 }
 

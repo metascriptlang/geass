@@ -1,10 +1,10 @@
 import { msSolLoadU64, msSolSeedRowAddress, msSolSeedRowLength, msSolSeedRowSet, msSolSpanAddress, msSolStoreU8, msSolStringAddress, msSolStringLength, msSolWordsAddress } from "./memory";
 
-when (solana) {
+when (sbf) {
 	import { msSolCurveValidatePoint, msSolSha256 } from "./syscalls";
 }
 
-when (!solana) {
+when (!sbf) {
 	import { msSolHostCurveValidatePoint as msSolCurveValidatePoint, msSolHostSha256 as msSolSha256 } from "./simulatorCrypto";
 }
 

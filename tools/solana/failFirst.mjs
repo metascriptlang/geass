@@ -2,7 +2,7 @@ import { check, finish, openProgram, sendTransaction } from "./svm.mjs";
 
 const [programPath] = process.argv.slice(2);
 if (!programPath) {
-	console.error("usage: node failFirst.mjs <failFirstProbe.so>   (msc build tools/solana/failFirstProbe.ms --os=solana --release --output=failFirstProbe.so)");
+	console.error("usage: node failFirst.mjs <failFirstProbe.so>   (msc build tools/solana/failFirstProbe.ms --os=bare --cpu=sbf --release --output=failFirstProbe.so)");
 	process.exit(2);
 }
 

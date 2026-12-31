@@ -1,4 +1,4 @@
-// GUARD-OS solana
+// GUARD-OS bare --cpu=sbf
 // GUARD-CHECK-FAIL solanaEventWriterGone.ms:7:
 // GUARD-CHECK-FAIL has no export 'EventWriter'
 // An event is serialized by emit into a stack buffer the core owns: no writer value over a buffer

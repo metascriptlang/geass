@@ -43,7 +43,7 @@ Each field's type is a check that passes before the handler reads the account. T
 
 ```sh
 msc test src/index.test.ms                     # in the host simulator
-msc build --os=solana --release                # the .so to deploy
+msc build --os=bare --cpu=sbf --release                # the .so to deploy
 ```
 
 ## Where things are

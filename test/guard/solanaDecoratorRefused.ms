@@ -1,4 +1,4 @@
-// GUARD-OS solana
+// GUARD-OS bare --cpu=sbf
 // GUARD-CHECK-FAIL accounts<TwoSeeds>(): @seeds on field 'safe': @seeds is written twice
 // GUARD-CHECK-FAIL accounts<NoBump>(): @seeds on field 'safe' needs @bump
 // GUARD-CHECK-FAIL accounts<NoSeeds>(): @bump on field 'safe' needs @seeds before it

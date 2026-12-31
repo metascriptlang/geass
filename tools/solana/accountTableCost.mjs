@@ -442,7 +442,7 @@ function build(name, source) {
 	if (form === "table") copyFileSync(join(HERE, "accountTableProto.cms"), join(dir, "accountTableProto.cms"));
 	const out = join(dir, "program.so");
 	try {
-		execFileSync(msc, ["build", join(dir, "program.ms"), "--os=solana", ...optimizationFlags, `--output=${out}`], { cwd: dir, stdio: ["ignore", "pipe", "pipe"], maxBuffer: 1 << 28 });
+		execFileSync(msc, ["build", join(dir, "program.ms"), "--os=bare", "--cpu=sbf", ...optimizationFlags, `--output=${out}`], { cwd: dir, stdio: ["ignore", "pipe", "pipe"], maxBuffer: 1 << 28 });
 	} catch (error) {
 		const text = `${error.stdout ?? ""}${error.stderr ?? ""}`;
 		throw new Error(`${name} did not build:\n${text.split("\n").filter((l) => /error/.test(l)).slice(0, 12).join("\n")}`);
@@ -874,7 +874,7 @@ async function escrow() {
 	copyFileSync(join(root, "layout.ms"), join(dir, "layout.ms"));
 	const out = join(dir, "escrow.so");
 	try {
-		execFileSync(msc, ["build", join(dir, "program.ms"), "--os=solana", ...optimizationFlags, `--output=${out}`], { cwd: dir, stdio: ["ignore", "pipe", "pipe"], maxBuffer: 1 << 28 });
+		execFileSync(msc, ["build", join(dir, "program.ms"), "--os=bare", "--cpu=sbf", ...optimizationFlags, `--output=${out}`], { cwd: dir, stdio: ["ignore", "pipe", "pipe"], maxBuffer: 1 << 28 });
 	} catch (error) {
 		const text = `${error.stdout ?? ""}${error.stderr ?? ""}`;
 		throw new Error(`the escrow did not build:\n${text.split("\n").filter((l) => /error/.test(l)).slice(0, 14).join("\n")}`);

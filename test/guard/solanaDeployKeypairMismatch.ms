@@ -1,4 +1,4 @@
-// GUARD-OS solana -d:programId=B7ihZyoXZ1fwAY3TugkiFJ6SXkzJwMuQrxrekBaSmn32 -d:programKeypair=test/guard/fixtures/solanaDeployKeypair.json
+// GUARD-OS bare --cpu=sbf -d:programId=B7ihZyoXZ1fwAY3TugkiFJ6SXkzJwMuQrxrekBaSmn32 -d:programKeypair=test/guard/fixtures/solanaDeployKeypair.json
 // GUARD-CHECK-FAIL the build declares programId B7ihZyoXZ1fwAY3TugkiFJ6SXkzJwMuQrxrekBaSmn32, but the deploy keypair
 // GUARD-CHECK-FAIL is program Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS: set programId to Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS
 // The deploy keypair must hold the declared program id, as `anchor keys sync` keeps declare_id! equal to it.

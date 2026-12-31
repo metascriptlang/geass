@@ -1,4 +1,4 @@
-// GUARD-OS solana
+// GUARD-OS bare --cpu=sbf
 // GUARD-CHECK-FAIL solanaSeededBumpRefused.ms:16:
 // GUARD-CHECK-FAIL solanaSeededBumpRefused.ms:17:
 // GUARD-CHECK-FAIL solanaSeededBumpRefused.ms:18:

@@ -12,7 +12,7 @@ function programC(mode: string): string {
 	const at = `${root}/out/solanaFrames${mode == "" ? "Debug" : "Release"}`;
 	removeAll(at);
 	ensureDir(at);
-	const args = ["build", `${root}/examples/escrow/program.ms`, "--os=solana", "--emit=c", "--output=p"];
+	const args = ["build", `${root}/examples/escrow/program.ms`, "--os=bare", "--cpu=sbf", "--emit=c", "--output=p"];
 	if (mode != "") args.push(mode);
 	const r = execFileResult(msc, args, at);
 	if (!succeeded(r)) return "error: " + r.errorOutput;

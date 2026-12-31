@@ -1,4 +1,4 @@
-// GUARD-OS solana
+// GUARD-OS bare --cpu=sbf
 // GUARD-CHECK-FAIL 'Guarded' extends 'Gate<Signer>', whose fields accounts<T>() cannot read: a base with type arguments is not supported; extend a struct that has none
 // GUARD-CHECK-FAIL 'FarDerived' extends 'FarBase', whose fields accounts<T>() cannot read: no struct named 'FarBase' is imported where accounts<T>() is called; import it there under that name
 // GUARD-CHECK-FAIL imported where accounts<T>() is called

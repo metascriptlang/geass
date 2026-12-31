@@ -1,4 +1,4 @@
-// GUARD-OS solana -d:programId=notbase58
+// GUARD-OS bare --cpu=sbf -d:programId=notbase58
 // GUARD-CHECK-FAIL the build declares programId 'notbase58' (build.ms `defines` or -d:programId), which is not a base58 public key
 // A declared program id that is not a base58 public key stops the build at the instruction table,
 // before a folded PDA or the IDL address could take garbage.

@@ -1,4 +1,4 @@
-// GUARD-OS solana
+// GUARD-OS bare --cpu=sbf
 // GUARD-CHECK-FAIL solanaAccountForgeRefused.ms:38:
 // GUARD-CHECK-FAIL solanaAccountForgeRefused.ms:42:
 // GUARD-CHECK-FAIL solanaAccountForgeRefused.ms:46:

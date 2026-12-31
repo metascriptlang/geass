@@ -1,4 +1,4 @@
-// GUARD-OS solana
+// GUARD-OS bare --cpu=sbf
 // GUARD-CHECK-FAIL signerProof
 // GUARD-CHECK-FAIL ownedProof
 // GUARD-CHECK-FAIL 'signer' may be read before it is assigned: type 'Signer' has a private field

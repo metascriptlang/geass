@@ -16,7 +16,7 @@ In a starter's directory:
 
 ```sh
 msc test src/index.test.ms              # in the host simulator: no validator, wallet or SOL
-msc build --os=solana --release         # to sBPF
+msc build --os=bare --cpu=sbf --release         # to sBPF
 ```
 
 To make a copy yours:

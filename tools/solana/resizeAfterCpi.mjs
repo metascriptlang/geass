@@ -4,7 +4,7 @@ import { SYSTEM, check, finish, keypair, openProgram, sendTransaction } from "./
 
 const [programPath] = process.argv.slice(2);
 if (!programPath) {
-	console.error("usage: node resizeAfterCpi.mjs <resizeProbe.so>   (msc build tools/solana/resizeProbe.ms --os=solana --output=resizeProbe.so)");
+	console.error("usage: node resizeAfterCpi.mjs <resizeProbe.so>   (msc build tools/solana/resizeProbe.ms --os=bare --cpu=sbf --output=resizeProbe.so)");
 	process.exit(2);
 }
 

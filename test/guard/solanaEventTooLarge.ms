@@ -1,4 +1,4 @@
-// GUARD-OS solana
+// GUARD-OS bare --cpu=sbf
 // GUARD-CHECK-FAIL solanaEventTooLarge.ms:79:
 // GUARD-CHECK-FAIL the event is 1032 bytes with its discriminator, over the 1024 the std buffers
 // An event is serialized in a stack buffer of 1024 bytes, so one that does not fit is refused where
